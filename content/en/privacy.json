@@ -12,7 +12,7 @@
     "text1": "AquaVant AS (org. no. {{orgno}}), Oslo, Norway, is responsible for the personal data described here. Contact us at",
     "text2": "or",
     "heading2": "No cookies or tracking",
-    "text3": "This website does not use cookies, analytics or tracking. Fonts, images and video are served from our own website, so your visit is not shared with third parties such as Google.",
+    "text3": "This website does not use cookies, analytics or tracking. Fonts, images and video are served from our own website, so your visit is not shared with third parties such as Google. Our web host, Netlify, processes visitors’ IP addresses in its server logs to run and protect the website.",
     "heading3": "The contact form",
     "text4": "When you send us a message, we receive your name, email address, organisation (if given) and your message. We use this only to answer your enquiry and to follow up any collaboration it leads to. The legal basis is your consent and our legitimate interest in replying to enquiries (GDPR article 6(1)(a) and (f)).",
     "text5": "The form sends your message through our web host, Netlify, Inc. (USA), which stores it and forwards it to our email. Netlify processes the data on our behalf under its data processing agreement, which includes the EU standard contractual clauses for transfers outside the EEA.",

@@ -5,7 +5,7 @@
   },
   "hero": {
     "title1": "Advancing vaccines for healthier aquaculture.",
-    "intro1": "AquaVant develops MicroVant, a series of adjuvants that help fish vaccines work. We supply them to the companies that make the vaccines.",
+    "intro1": "AquaVant develops MicroVant, a series of adjuvants that help fish vaccines work. We develop them for the companies that make the vaccines.",
     "button1": "Explore the technology",
     "button2": "Partner with us"
   },
@@ -13,13 +13,13 @@
     "statement1": "We are an Oslo biotechnology company focused on one part of the fish vaccine: the adjuvant.",
     "soft1": "It is the ingredient that helps a vaccinated fish’s immune system respond, and the field our founders have worked in for more than 45 combined years.",
     "text1": "We do not make vaccines. We develop ready-to-use adjuvant formulations for the companies that do, and support them with advice on vaccine production, vaccination equipment and clinical trials.",
-    "text2": "Our first formulations are built for salmonids and tilapia, two of the largest groups of farmed fish.",
+    "text2": "Our first formulations are built for salmonids and tilapia, two of the most important groups of farmed fish.",
     "button1": "About AquaVant"
   },
   "need": {
     "kicker1": "Why it matters",
     "heading1": "Healthy fish need vaccines that work.",
-    "intro1": "Disease is one of the biggest challenges in fish farming. Vaccines help prevent it, and the adjuvant is a critical part of every injectable fish vaccine.",
+    "intro1": "Disease is one of the biggest challenges in fish farming. Vaccines help prevent it, and the adjuvant is a critical part of injectable fish vaccines.",
     "highlight1": "Disease pressure",
     "text1": "Preventing disease remains a major challenge for aquaculture worldwide.",
     "highlight2": "Antibiotic use",
@@ -38,11 +38,11 @@
     "text2": "An injectable formulation developed for vaccines for salmon, trout and other salmonids.",
     "status2": "Final validation pending",
     "subheading3": "Micro-Til",
-    "text3": "An injectable formulation developed for tilapia vaccines, for one of the fastest-growing farmed species.",
+    "text3": "An injectable formulation developed for tilapia vaccines, one of the world’s most widely farmed fish.",
     "status3": "Final validation pending",
     "subheading4": "Immunostimulants",
     "text4": "The next layer: proprietary formulations intended to make vaccines more effective.",
-    "status4": "In development"
+    "status4": "Planned"
   },
   "work": {
     "kicker1": "How we work",

@@ -292,8 +292,12 @@
     var update = function () { lastF = -1; requestTick(); };
 
     // Coarse-to-fine load order: 0, 16, 32 … then 8, 24 … then 4, 12 … and so on.
+    // Phones and slow connections stop at every second frame (half the data); the
+    // nearest loaded frame fills each gap, so the sequence still plays smoothly.
+    var conn = navigator.connection || {};
+    var finest = (window.matchMedia("(max-width: 767px)").matches || /2g|3g/.test(conn.effectiveType || "")) ? 2 : 1;
     var order = [];
-    for (var step = 16; step >= 1; step = step / 2) {
+    for (var step = 16; step >= finest; step = step / 2) {
       for (var k = 0; k < frameCount; k += step) if (order.indexOf(k) === -1) order.push(k);
     }
     if (order.indexOf(frameCount - 1) === -1) order.splice(1, 0, frameCount - 1);

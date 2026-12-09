@@ -5,7 +5,7 @@
   },
   "hero": {
     "title1": "Bedre vaksiner for et sunnere havbruk.",
-    "intro1": "AquaVant utvikler MicroVant, en serie adjuvanser som får fiskevaksiner til å virke. Vi leverer dem til selskapene som lager vaksinene.",
+    "intro1": "AquaVant utvikler MicroVant, en serie adjuvanser som får fiskevaksiner til å virke. Vi utvikler dem for selskapene som lager vaksinene.",
     "button1": "Utforsk teknologien",
     "button2": "Bli samarbeidspartner"
   },
@@ -13,13 +13,13 @@
     "statement1": "Vi er et bioteknologiselskap i Oslo som jobber med én del av fiskevaksinen: adjuvansen.",
     "soft1": "Det er ingrediensen som hjelper immunforsvaret til en vaksinert fisk å reagere, og et fagfelt grunnleggerne våre til sammen har over 45 års erfaring fra.",
     "text1": "Vi lager ikke vaksiner selv. Vi utvikler ferdige adjuvansformuleringer til selskapene som gjør det, og gir dem råd om vaksineproduksjon, vaksinasjonsutstyr og kliniske studier.",
-    "text2": "De første formuleringene våre er laget for laksefisk og tilapia, to av de største gruppene oppdrettsfisk.",
+    "text2": "De første formuleringene våre er laget for laksefisk og tilapia, to av de viktigste gruppene oppdrettsfisk.",
     "button1": "Om AquaVant"
   },
   "need": {
     "kicker1": "Hvorfor det betyr noe",
     "heading1": "Frisk fisk trenger vaksiner som virker.",
-    "intro1": "Sykdom er en av de største utfordringene i fiskeoppdrett. Vaksiner hjelper med å forebygge den, og adjuvansen er en avgjørende del av alle injiserbare fiskevaksiner.",
+    "intro1": "Sykdom er en av de største utfordringene i fiskeoppdrett. Vaksiner hjelper med å forebygge den, og adjuvansen er en avgjørende del av injiserbare fiskevaksiner.",
     "highlight1": "Sykdomspress",
     "text1": "Å forebygge sykdom er fortsatt en stor utfordring for havbruk over hele verden.",
     "highlight2": "Antibiotikabruk",
@@ -38,11 +38,11 @@
     "text2": "En injiserbar formulering utviklet for vaksiner til laks, ørret og annen laksefisk.",
     "status2": "Endelig validering gjenstår",
     "subheading3": "Micro-Til",
-    "text3": "En injiserbar formulering utviklet for vaksiner til tilapia, en av artene med raskest vekst i oppdrett.",
+    "text3": "En injiserbar formulering utviklet for vaksiner til tilapia, en av de mest oppdrettede fiskene i verden.",
     "status3": "Endelig validering gjenstår",
     "subheading4": "Immunstimulanter",
     "text4": "Neste trinn: egenutviklede formuleringer som skal gjøre vaksinene mer effektive.",
-    "status4": "Under utvikling"
+    "status4": "Planlagt"
   },
   "work": {
     "kicker1": "Slik jobber vi",
