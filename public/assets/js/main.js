@@ -105,7 +105,7 @@
     var menuIsOpen = false;
     var menuHideTimer = 0;
     var menuLastFocus = null;
-    var CLOSE_MS = 1150; // panel 1 s plus the staggered links
+    var CLOSE_MS = 950; // panel .8 s plus the staggered links
 
     var setOutsideInert = function (on) {
       outside.forEach(function (el) { if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); });
