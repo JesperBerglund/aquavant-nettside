@@ -772,3 +772,15 @@ html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ---------- "Vis meg hvor" (?vis-felter): where each text is edited ---------- */
+.cms-help [data-cms] { outline: 2px dashed var(--sky); outline-offset: 3px; cursor: help; }
+.cms-help img[data-cms] { outline-offset: -4px; }
+.cms-help .is-cms-picked { outline: 3px solid #F5B400; }
+.cms-help-bar {
+  position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 10000;
+  display: flex; gap: 16px; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-radius: 12px; background: var(--abyss); color: #fff;
+  font-size: 15px; line-height: 1.4; box-shadow: 0 8px 30px rgba(0, 0, 0, .35);
+}
+.cms-help-off { color: var(--foam); white-space: nowrap; }

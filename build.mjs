@@ -208,7 +208,7 @@ ${body.replace(/\{\{root\}\}/g, r).replace(/\{\{email\}\}/g, EMAIL).replace(/\{\
           <h2>${t.company}</h2>
           <ul>
             <li>AquaVant AS</li>
-            <li>${t.orgNo} ${ORG_NO}</li>
+            <li${cmsAttr("site/orgno")}>${t.orgNo} ${ORG_NO}</li>
             <li>${t.city}</li>
           </ul>
         </div>
@@ -311,9 +311,78 @@ const imgValue = (lang, slot, field) => {
 const portrait = (lang, slot, variant) => {
   const p = IMG[slot], ini = esc(IMAGES[slot].initials || "");
   const img = p && `<img src="{{root}}${p.src}" alt="${esc(IMAGES[slot][`alt_${lang}`] || "")}" width="${p.w}" height="${p.h}" loading="lazy">`;
-  if (variant === "founder") return p ? `<span class="founder-photo">${img}</span>` : `<span class="founder-photo founder-photo--initials" aria-hidden="true">${ini}</span>`;
-  return p ? `<div class="portrait">${img}</div>` : `<div class="portrait" aria-hidden="true">${ini}</div>`;
+  const where = cmsAttr(`images/${slot}/image`).replace(/ › Image"$/, '"');
+  if (variant === "founder") return p ? `<span class="founder-photo"${where}>${img}</span>` : `<span class="founder-photo founder-photo--initials" aria-hidden="true"${where}>${ini}</span>`;
+  return p ? `<div class="portrait"${where}>${img}</div>` : `<div class="portrait" aria-hidden="true"${where}>${ini}</div>`;
 };
+
+// ---------- "Vis meg hvor" (?vis-felter) ----------
+// Every editable text and image gets data-cms="where it is edited in Pages CMS", read
+// from the labels in .pages.yml. main.js shows these when the page is opened with
+// ?vis-felter. The attribute changes nothing else on the page.
+function cmsLabels() {
+  const map = {}, stack = [];
+  for (const line of readFileSync(join(ROOT, ".pages.yml"), "utf8").split("\n")) {
+    const indent = line.search(/\S/);
+    const item = line.match(/^\s*- name: ([\w-]+)\s*$/);
+    const inline = line.match(/^\s*- \{ name: ([\w-]+), label: "((?:[^"\\]|\\.)*)"/);
+    if (item || inline) {
+      while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
+      if (item) { stack.push({ indent, name: item[1] }); continue; }
+    }
+    const label = line.match(/^\s*label: "((?:[^"\\]|\\.)*)"/);
+    if (label && stack.length) stack[stack.length - 1].label = JSON.parse(`"${label[1]}"`);
+    const path = line.match(/^\s*path: (content\/[\w/.-]+\.json)/);
+    if (path && stack.length) stack[stack.length - 1].path = path[1];
+    if (inline) {
+      const at = stack.findIndex((f) => f.path);
+      if (at < 0) continue;
+      const file = stack[at], parts = stack.slice(0, at + 1).concat(stack.slice(at + 1)).map((f) => f.label || f.name);
+      const key = file.path.replace(/^content\//, "").replace(/\.json$/, "") + "/" + stack.slice(at + 1).map((f) => f.name).concat(inline[1]).join("/");
+      map[key] = parts.concat(JSON.parse(`"${inline[2]}"`)).join(" › ");
+    }
+  }
+  return map;
+}
+const CMS = cmsLabels();
+const cmsAttr = (key) => (CMS[key] ? ` data-cms="${esc(CMS[key])}"` : "");
+
+// Adds data-cms to the element that holds each {{t.section.field}} (an <option>'s goes on
+// its <select>), and to every image slot's <img>.
+function markEditable(template, lang, key) {
+  const tokens = template.match(/<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>|\{\{t\.[\w-]+\.[\w-]+\}\}|[^<{]+|[<{]/g) || [];
+  const stack = [], labels = new Map();
+  const VOID = /^(img|br|input|source|meta|link|hr|wbr)$/;
+  const add = (i, label) => { if (!label) return; const l = labels.get(i) || []; if (!l.includes(label)) l.push(label); labels.set(i, l); };
+  tokens.forEach((tok, i) => {
+    if (tok.startsWith("<!--")) return;
+    if (tok.startsWith("</")) {
+      const name = tok.slice(2, -1).trim().toLowerCase();
+      while (stack.length) if (stack.pop().name === name) break;
+      return;
+    }
+    if (tok[0] === "<" && tok.length > 1) {
+      const name = tok.match(/^<([a-zA-Z0-9]+)/)[1].toLowerCase();
+      const slot = tok.match(/\{\{img\.(\w+)\./);
+      if (name === "img" && slot) add(i, CMS[`images/${slot[1]}/image`] && CMS[`images/${slot[1]}/image`].replace(/ › Image$/, ""));
+      if (!VOID.test(name) && !tok.endsWith("/>")) stack.push({ name, i });
+      return;
+    }
+    const t = tok.match(/^\{\{t\.([\w-]+)\.([\w-]+)\}\}$/);
+    if (t && stack.length) {
+      let host = stack[stack.length - 1];
+      if (host.name === "option" && stack.length > 1) host = stack[stack.length - 2];
+      add(host.i, CMS[`${lang}/${key}/${t[1]}/${t[2]}`]);
+    }
+  });
+  // Several fields in one element: "Page › Section › field A, field B" when they share a section.
+  const joinLabels = (l) => {
+    const head = (x) => x.slice(0, x.lastIndexOf(" › "));
+    return l.every((x) => head(x) === head(l[0])) ? `${head(l[0])} › ${l.map((x) => x.slice(head(x).length + 3)).join(", ")}` : l.join("  ·  ");
+  };
+  for (const [i, l] of labels) tokens[i] = tokens[i].replace(/\s*\/?>$/, (end) => ` data-cms="${esc(joinLabels(l))}"${end}`);
+  return tokens.join("");
+}
 
 const sitemap = [];
 for (const lang of ["en", "no"]) {
@@ -327,7 +396,7 @@ for (const lang of ["en", "no"]) {
     Object.assign(meta, text.seo);
     if (!meta.title || !meta.description) throw new Error(`content/${lang}/${key}.json needs a page title and description`);
     // {{t.section.field}} in the page template is filled with that text from the content file.
-    const body = template
+    const body = markEditable(template, lang, key)
       .replace(/\{\{img\.(\w+)\.(\w+)\}\}/g, (_, slot, field) => imgValue(lang, slot, field))
       .replace(/\{\{portrait\.(\w+)\.(\w+)\}\}/g, (_, slot, variant) => portrait(lang, slot, variant))
       .replace(/\{\{t\.([\w-]+)\.([\w-]+)\}\}/g, (_, s, k) => {

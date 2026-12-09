@@ -63,6 +63,10 @@ Husk å endre begge språk når innholdet endres.
 
 Fortrolige tall fra kunden er bevisst holdt utenfor nettsiden.
 
+## «Vis meg hvor» (?vis-felter)
+
+Åpnes en side med `?vis-felter` i adressen, får alt som kan redigeres en stiplet ramme, og et trykk viser hvor det endres i Pages CMS. `build.mjs` leser navnene fra `.pages.yml` og skriver dem i `data-cms` på hvert element. Får `.pages.yml` nye felt, følger hjelpen med automatisk.
+
 ## Bilder
 
 Fotoene, portrettene av Kjetil og Cheng og delingsbildet kan byttes under **Images** i Pages CMS. Opplastede bilder havner i `public/assets/img/uploads/`, og byggesteget lager komprimerte kopier i riktig størrelse i `public/assets/img/cms/` (beskåret til 4:5 for portretter og 1200 × 630 for delingsbildet). Uten bilde vises initialene i portrettet. Hvalanimasjonen, havvideoen og logoene kan ikke byttes i verktøyet.

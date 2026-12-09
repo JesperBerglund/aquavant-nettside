@@ -709,6 +709,45 @@
     });
   }
 
+  /* ---------- "Vis meg hvor" (?vis-felter) ----------
+     Shows the client where each text and image is edited in Pages CMS. build.mjs writes
+     data-cms on every editable element; with ?vis-felter in the address they get a dashed
+     frame, and tapping one shows its place in the editor instead of following the link.
+     Ordinary links keep ?vis-felter, so the mode stays on from page to page. */
+  (function () { // own scope
+    if (!/[?&]vis-felter\b/.test(location.search)) return;
+    doc.classList.add("cms-help");
+    var bar = document.createElement("div");
+    bar.className = "cms-help-bar";
+    bar.setAttribute("role", "status");
+    var intro = lang === "nb"
+      ? "Trykk på en tekst eller et bilde for å se hvor det endres i app.pagescms.org."
+      : "Tap a text or image to see where it is edited in app.pagescms.org.";
+    bar.innerHTML = '<span class="cms-help-where"></span><a class="cms-help-off" href="' + location.pathname + '">' + (lang === "nb" ? "Avslutt" : "Exit") + "</a>";
+    var where = bar.querySelector(".cms-help-where");
+    where.textContent = intro;
+    document.body.appendChild(bar);
+
+    var picked = null;
+    document.addEventListener("click", function (e) {
+      var el = e.target.closest && e.target.closest("[data-cms]");
+      if (!el) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (picked) picked.classList.remove("is-cms-picked");
+      picked = el;
+      el.classList.add("is-cms-picked");
+      where.textContent = el.getAttribute("data-cms");
+    }, true);
+
+    document.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (!h || /^(https?:|mailto:|tel:|#)/.test(h) || a.classList.contains("cms-help-off")) return;
+      var i = h.indexOf("#"), base = i < 0 ? h : h.slice(0, i), hash = i < 0 ? "" : h.slice(i);
+      a.setAttribute("href", base + (base.indexOf("?") < 0 ? "?" : "&") + "vis-felter" + hash);
+    });
+  })();
+
   /* ---------- Footer year ---------- */
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();
