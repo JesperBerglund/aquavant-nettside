@@ -23,48 +23,48 @@ content:
     format: json
     fields:
       - name: fjord
-        label: "Photo: Salmon pens in a fjord"
-        description: "Used on: Home (Why it matters), About (top). Any size and shape works; it is cropped and compressed automatically."
+        label: "Photo: Fjord"
+        description: "Used on: Home (Why it matters), Technology (top). Any size and shape works; it is cropped and compressed automatically."
         type: object
         fields:
           - { name: image, label: "Image", type: image, required: true, options: { path: public/assets/img/uploads } }
           - { name: alt_en, label: "Description for Google and screen readers (English)", type: string, required: true }
           - { name: alt_no, label: "Beskrivelse for Google og skjermlesere (norsk)", type: string, required: true }
       - name: production
-        label: "Photo: Production hall"
-        description: "Used on: Home (Services), Services (top and two sections). Any size and shape works; it is cropped and compressed automatically."
+        label: "Photo: Water droplets"
+        description: "Used on: Home (Services), Services (top and the Vaccine production card). Any size and shape works; it is cropped and compressed automatically."
         type: object
         fields:
           - { name: image, label: "Image", type: image, required: true, options: { path: public/assets/img/uploads } }
           - { name: alt_en, label: "Description for Google and screen readers (English)", type: string, required: true }
           - { name: alt_no, label: "Beskrivelse for Google og skjermlesere (norsk)", type: string, required: true }
       - name: lab
-        label: "Photo: Scientist in a lab"
-        description: "Used on: Home (product carousel), About, Services. Any size and shape works; it is cropped and compressed automatically."
+        label: "Photo: Glass vial"
+        description: "Used on: Home (product carousel), Services (Technical support card). Any size and shape works; it is cropped and compressed automatically."
         type: object
         fields:
           - { name: image, label: "Image", type: image, required: true, options: { path: public/assets/img/uploads } }
           - { name: alt_en, label: "Description for Google and screen readers (English)", type: string, required: true }
           - { name: alt_no, label: "Beskrivelse for Google og skjermlesere (norsk)", type: string, required: true }
       - name: emulsion
-        label: "Photo: Emulsion close-up"
-        description: "Used on: Home (product carousel), Technology (top), Services. Any size and shape works; it is cropped and compressed automatically."
+        label: "Photo: Bubbles"
+        description: "Used on: Home (product carousel), Services (MicroVant card). Any size and shape works; it is cropped and compressed automatically."
         type: object
         fields:
           - { name: image, label: "Image", type: image, required: true, options: { path: public/assets/img/uploads } }
           - { name: alt_en, label: "Description for Google and screen readers (English)", type: string, required: true }
           - { name: alt_no, label: "Beskrivelse for Google og skjermlesere (norsk)", type: string, required: true }
       - name: vaccination
-        label: "Photo: Fish vaccination"
-        description: "Used on: Home (product carousel), Services. Any size and shape works; it is cropped and compressed automatically."
+        label: "Photo: Fish scales"
+        description: "Used on: Home (product carousel), Services (Vaccination equipment card). Any size and shape works; it is cropped and compressed automatically."
         type: object
         fields:
           - { name: image, label: "Image", type: image, required: true, options: { path: public/assets/img/uploads } }
           - { name: alt_en, label: "Description for Google and screen readers (English)", type: string, required: true }
           - { name: alt_no, label: "Beskrivelse for Google og skjermlesere (norsk)", type: string, required: true }
       - name: trials
-        label: "Photo: Fish tanks / trials"
-        description: "Used on: Home (product carousel), Services. Any size and shape works; it is cropped and compressed automatically."
+        label: "Photo: School of fish"
+        description: "Used on: Home (product carousel), About (top), Services (Clinical trials card). Any size and shape works; it is cropped and compressed automatically."
         type: object
         fields:
           - { name: image, label: "Image", type: image, required: true, options: { path: public/assets/img/uploads } }
