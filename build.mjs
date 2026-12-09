@@ -276,7 +276,10 @@ async function prepareImage(slot, kind) {
     const hasSmall = small !== rel && existsSync(join(OUT, small));
     const [w, h] = await size(rel);
     const [sw] = hasSmall ? await size(small) : [w];
-    return { src: rel, small: hasSmall ? small : rel, w, h, sw };
+    // Shipped photos keep their file names, so the address carries a fingerprint of the
+    // content. Without it browsers keep showing the old photo for a week after a swap.
+    const v = (path) => `${path}?v=${fingerprint(path)}`;
+    return { src: v(rel), small: v(hasSmall ? small : rel), w, h, sw };
   }
   if (!sharp) throw new Error(`"${slot}" uses an uploaded image, but the image tool sharp is not installed. Run \`npm install\`.`);
   mkdirSync(CMS_DIR, { recursive: true });
