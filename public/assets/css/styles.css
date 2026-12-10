@@ -1259,3 +1259,67 @@ body:has(.pd-top) .site-header::before { opacity: 1; }
    button on the video. Hide it; the still image shows instead. */
 .hero-media video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; opacity: 0; }
 .hero-media video::-webkit-media-controls { display: none !important; }
+
+/* ---------- Phones: app-like sizes ---------- */
+/* Sized after well-made phone layouts: body text around 14 px, small labels 12 px, section
+   headings in the low twenties, slim buttons and bars, and 20 px side margins. Form fields
+   stay at 16 px, otherwise iPhones zoom in when you tap one. */
+@media (max-width: 600px) {
+  :root {
+    --fs-small: .78rem;
+    --fs-body: .9rem;
+    --fs-lead: .95rem;
+    --fs-intro: 1rem;
+    --fs-pretitle: .875rem;
+    --fs-h4: 1rem;
+    --fs-h3: 1.15rem;
+    --fs-h2: 1.45rem;
+    --fs-h1: 1.9rem;
+    --gutter: 20px;
+    --section: 48px;
+    --r-block: 20px;
+    --r-media: 14px;
+  }
+  body { line-height: 1.5; }
+  .statement { font-size: 1.35rem; line-height: 1.15; }
+  input, select, textarea { font-size: 16px !important; }
+
+  /* Top bar */
+  .header-inner { height: 64px; }
+  .brand img { height: 46px; }
+  .lang a { min-width: 34px; min-height: 34px; font-size: .8125rem; }
+  .menu-toggle { height: 38px; font-size: .875rem; }
+  .menu-list a { font-size: clamp(1.9rem, 8.5vw, 2.4rem); }
+
+  /* Buttons and links */
+  .btn { min-height: 44px; padding: .8rem 1.2rem; font-size: .9rem; }
+  .btn-row { gap: 10px; margin-top: 1.5rem; }
+
+  /* Page tops */
+  .hero-content { padding-block: 112px clamp(48px, 8vh, 80px); }
+  .page-hero { min-height: min(54svh, 460px); }
+  .page-hero-content { padding-block: 104px 40px; }
+  .pd-top { padding-top: 96px; }
+
+  /* Sections and blocks */
+  .band { padding-block: 48px; }
+  .band-body { gap: 18px; margin-top: 28px; }
+  .section-head { gap: 16px; margin-bottom: 24px; }
+  .block { padding: 22px; }
+  .points { margin-top: 1.25rem; }
+  .points li { padding: 16px 0; gap: 4px; }
+  .pl-head { margin-bottom: 20px; }
+  .site-footer { padding-top: 104px; }
+
+  /* Product cards */
+  .rail { gap: 14px; }
+  .rail > .product { flex-basis: 240px; }
+  .product-body { padding: 18px; }
+  .product-foot { padding-top: 18px; }
+  .pl-card { padding: 18px; border-radius: 16px; }
+  .pl-card h3 { margin: 16px 0 8px; }
+  .pl-foot { padding-top: 20px; }
+  .pl-tag, .status { font-size: .75rem; padding: 4px 10px; }
+  .pd-facts > div { padding: 11px 0; }
+  .rail-btn { width: 44px; height: 44px; }
+}
