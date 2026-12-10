@@ -205,11 +205,19 @@
 
     // The frames are 1280 px wide, so a bigger canvas only adds pixels to push each
     // frame without adding detail. Cap the drawing size; CSS stretches it on the GPU.
+    // Phones get their own light set of frames (upright crop, every second frame) and a
+    // smaller canvas: the frames hold no more detail than that, and it keeps every draw cheap.
+    var phone = window.matchMedia("(max-width: 767px)").matches;
+    var CAP = phone ? 1100 : 1600;
     var sizeCanvas = function () {
       var w = canvas.clientWidth, h = canvas.clientHeight;
-      var scale = Math.min(window.devicePixelRatio || 1, 1600 / Math.max(w, 1), 1600 / Math.max(h, 1));
-      canvas.width = Math.round(w * scale);
-      canvas.height = Math.round(h * scale);
+      var scale = Math.min(window.devicePixelRatio || 1, CAP / Math.max(w, 1), CAP / Math.max(h, 1));
+      var cw = Math.round(w * scale), ch = Math.round(h * scale);
+      // Phones fire "resize" whenever the address bar slides in or out. Setting the size
+      // again would wipe and rebuild the canvas in the middle of a scroll.
+      if (canvas.width === cw && canvas.height === ch) return;
+      canvas.width = cw;
+      canvas.height = ch;
       shown = -1;
     };
 
@@ -220,14 +228,9 @@
       var w = img.naturalWidth * s, h = img.naturalHeight * s;
       ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
     };
-    // Nearest frame that has finished loading, looking outward from the wanted one.
-    var nearest = function (i) {
-      for (var d = 0; d < frameCount; d++) {
-        if (frames[i - d]) return i - d;
-        if (frames[i + d]) return i + d;
-      }
-      return -1;
-    };
+    // Nearest loaded frame at or below i, and nearest loaded frame above i.
+    var below = function (i) { for (; i >= 0; i--) if (frames[i]) return i; return -1; };
+    var above = function (i) { for (i = i + 1; i < frameCount; i++) if (frames[i]) return i; return -1; };
 
     // Scroll position eases toward its target instead of jumping, so a flick of the
     // wheel glides through the frames. Neighbouring frames are blended by the
@@ -261,15 +264,17 @@
       // fluke never stands still on screen.
       var f = clamp((p - 0.03) / 0.97) * (frameCount - 1);
       if (Math.abs(f - lastF) > 0.02 || shown === -1) {
-        var i0 = Math.floor(f), mix = f - i0;
-        var base = nearest(i0);
+        // Cross-fade between the two loaded frames on either side of the position. This
+        // also covers the gaps while frames are still arriving, and the phone set, which
+        // only holds every second frame.
+        var lo = below(Math.floor(f)), hi = above(Math.floor(f));
+        var base = lo !== -1 ? lo : hi;
         if (base !== -1) {
           ctx.globalAlpha = 1;
           draw(frames[base]);
-          if (base === i0 && mix > 0.02 && frames[i0 + 1]) {
-            ctx.globalAlpha = mix;
-            draw(frames[i0 + 1]);
-            ctx.globalAlpha = 1;
+          if (lo !== -1 && hi !== -1) {
+            var mix = (f - lo) / (hi - lo);
+            if (mix > 0.02) { ctx.globalAlpha = Math.min(1, mix); draw(frames[hi]); ctx.globalAlpha = 1; }
           }
           shown = base;
           lastF = f;
@@ -295,7 +300,7 @@
     // Phones and slow connections stop at every second frame (half the data); the
     // nearest loaded frame fills each gap, so the sequence still plays smoothly.
     var conn = navigator.connection || {};
-    var finest = (window.matchMedia("(max-width: 767px)").matches || /2g|3g/.test(conn.effectiveType || "")) ? 2 : 1;
+    var finest = (phone || /2g|3g/.test(conn.effectiveType || "")) ? 2 : 1;
     var order = [];
     for (var step = 16; step >= finest; step = step / 2) {
       for (var k = 0; k < frameCount; k += step) if (order.indexOf(k) === -1) order.push(k);
@@ -304,32 +309,32 @@
     else { order.splice(order.indexOf(frameCount - 1), 1); order.splice(1, 0, frameCount - 1); }
 
     var pad = function (n) { return ("000" + (n + 1)).slice(-3); };
-    var loadAll = function (ext) {
-      var next = 0, active = 0, MAX = 6;
+    var version = whale.dataset.v ? "?v=" + whale.dataset.v : "";
+    var loadAll = function (ext, folder) {
+      var next = 0, active = 0, MAX = phone ? 4 : 6;
       var pump = function () {
         while (active < MAX && next < order.length) {
           (function (idx) {
             active++;
             var img = new Image();
             img.decoding = "async";
-            img.onload = function () {
-              frames[idx] = img;
-              active--;
-              update();
-              pump();
-            };
+            var ready = function () { frames[idx] = img; active--; update(); pump(); };
+            // Unpack the picture before it counts as ready. Otherwise the first time it is
+            // drawn, the unpacking happens in the middle of the scroll and the frame stutters.
+            img.onload = function () { if (img.decode) img.decode().then(ready, ready); else ready(); };
             img.onerror = function () { active--; pump(); };
-            img.src = whale.dataset.frames + "frame-" + pad(idx) + "." + ext;
+            img.src = whale.dataset.frames + (folder || "") + "frame-" + pad(idx) + "." + ext + version;
           })(order[next++]);
         }
       };
       pump();
     };
-    // Use AVIF when the browser can decode it, JPEG otherwise.
+    // Phones: the light WebP set in the "m" folder (quick to unpack). Larger screens: AVIF
+    // when the browser can decode it, JPEG otherwise.
     var probe = new Image();
     probe.onload = function () { loadAll(probe.width > 0 ? "avif" : "jpg"); };
     probe.onerror = function () { loadAll("jpg"); };
-    probe.src = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=";
+    if (phone) loadAll("webp", "m/"); else probe.src = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=";
 
     sizeCanvas();
     window.addEventListener("scroll", requestTick, { passive: true });

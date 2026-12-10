@@ -1046,7 +1046,8 @@ html.lenis, html.lenis body { height: auto; }
 @media (hover: hover) { .tile:hover { box-shadow: 0 18px 40px -24px rgba(0, 38, 77, .35); transform: translateY(-2px); } }
 
 /* Home hero: the whale film is lifted slightly so it sits closer to the brightness of the rest of the site. */
-.hero-media video, .hero-media img, .whale-canvas { filter: brightness(1.22) saturate(1.12); }
+/* (The lift is now baked into the video, its still image and the whale frames themselves.
+   A live filter on a full-screen video and canvas cost too much on phones.) */
 
 /* ---------- Products page ---------- */
 /* Cards are generated from content/products.json. With no photo, a product shows a blue
@@ -1253,3 +1254,8 @@ body:has(.pd-top) .site-header::before { opacity: 1; }
   .menu.is-open .menu-tile::after { opacity: .08; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .menu-tile::after { transition: none; } }
+
+/* iPhone: when the phone refuses to autoplay (Low Power Mode), it draws its own big play
+   button on the video. Hide it; the still image shows instead. */
+.hero-media video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; opacity: 0; }
+.hero-media video::-webkit-media-controls { display: none !important; }

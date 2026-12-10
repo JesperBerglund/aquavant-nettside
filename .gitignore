@@ -9,3 +9,6 @@ node_modules/
 
 # Compressed copies of uploaded images, made by build.mjs on every build
 public/assets/img/cms/
+
+# iCloud conflict copies ("name 2.ext"), never part of the website
+* 2.*
