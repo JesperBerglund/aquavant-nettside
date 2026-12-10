@@ -1565,3 +1565,28 @@ body:has(.pd-top) .site-header::before { opacity: 1; }
   .footer-col ul { gap: 8px; }
   .footer-col a, .footer-col li { font-size: var(--fs-small); }
 }
+
+/* Whale on upright phones: the moving picture is a band as wide as the screen, faded at its
+   top and bottom edge into a still picture of the same sea behind it. */
+.whale-sea { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.whale-canvas.is-fit {
+  inset: auto; left: 0; width: 100%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+
+/* Contact page on phones and tablets: the form comes first, straight under the page top.
+   The direct contact details follow it as a compact two-by-two grid. */
+@media (max-width: 959px) {
+  .contact-grid { gap: 36px; }
+  .contact-grid > .block { order: -1; }
+  .contact-grid > div:not(.block) h2 { font-size: var(--fs-h3); }
+  .contact-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; margin-top: 1.1rem; }
+  .contact-list a, .contact-list .v { font-size: 1rem; overflow-wrap: anywhere; }
+}
+@media (max-width: 520px) {
+  /* Each email address gets a full row, so it never breaks in the middle. */
+  .contact-list > div:nth-child(1), .contact-list > div:nth-child(2) { grid-column: 1 / -1; }
+}
+/* Form on phones: the same gap between two stacked fields as between the other rows. */
+@media (max-width: 639px) { .form-row { display: grid; gap: 20px; } }

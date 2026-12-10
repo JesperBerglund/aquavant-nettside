@@ -223,10 +223,51 @@
     // smaller canvas: the frames hold no more detail than that, and it keeps every draw cheap.
     var phone = window.matchMedia("(max-width: 767px)").matches;
     var CAP = phone ? 1100 : 1600;
+    var pin = whale.querySelector(".whale-pin") || whale;
+    // Upright phones: filling the screen would zoom so far in that the fluke is cut off at
+    // both sides, so the frame is fitted to the screen's width instead ("fit" mode). To keep
+    // that light, the moving canvas is only as big as the frame itself and each frame is
+    // copied onto it 1:1. The sea above and below is a second, still canvas that is painted
+    // once: the first frame (open water, no whale), mirrored upward and downward. The moving
+    // canvas fades into it at its top and bottom edge through a CSS mask, which the phone's
+    // graphics chip handles, so nothing extra is drawn while scrolling.
+    var fw = 580, fh = 720, fit = false, sea = null, seaCtx = null, seaDone = false;
+    var paintSea = function () {
+      if (!fit || !sea || !frames[0]) return;
+      var W = pin.clientWidth, H = pin.clientHeight;
+      var sw = fw, sh = Math.round(fw * H / Math.max(W, 1));
+      if (seaDone && sea.width === sw && sea.height === sh) return;
+      sea.width = sw; sea.height = sh;
+      var y = Math.round((sh - fh) * 0.44), img = frames[0];
+      seaCtx.drawImage(img, 0, y, fw, fh);
+      seaCtx.save(); seaCtx.translate(0, 2 * y + 1); seaCtx.scale(1, -1); seaCtx.drawImage(img, 0, y, fw, fh); seaCtx.restore();
+      seaCtx.save(); seaCtx.translate(0, 2 * (y + fh) - 1); seaCtx.scale(1, -1); seaCtx.drawImage(img, 0, y, fw, fh); seaCtx.restore();
+      seaDone = true;
+    };
     var sizeCanvas = function () {
-      var w = canvas.clientWidth, h = canvas.clientHeight;
-      var scale = Math.min(window.devicePixelRatio || 1, CAP / Math.max(w, 1), CAP / Math.max(h, 1));
-      var cw = Math.round(w * scale), ch = Math.round(h * scale);
+      var W = pin.clientWidth, H = pin.clientHeight;
+      fit = phone && H / Math.max(W, 1) > fh / fw;
+      canvas.classList.toggle("is-fit", fit);
+      var cw, ch;
+      if (fit) {
+        var h = Math.round(W * fh / fw);
+        canvas.style.height = h + "px";
+        canvas.style.top = Math.round((H - h) * 0.44) + "px";
+        cw = fw; ch = fh;
+        if (!sea) {
+          sea = document.createElement("canvas");
+          sea.className = "whale-sea";
+          sea.setAttribute("aria-hidden", "true");
+          canvas.parentNode.insertBefore(sea, canvas);
+          seaCtx = sea.getContext("2d");
+        }
+        paintSea();
+      } else {
+        canvas.style.height = ""; canvas.style.top = "";
+        var w = canvas.clientWidth, hh = canvas.clientHeight;
+        var scale = Math.min(window.devicePixelRatio || 1, CAP / Math.max(w, 1), CAP / Math.max(hh, 1));
+        cw = Math.round(w * scale); ch = Math.round(hh * scale);
+      }
       // Phones fire "resize" whenever the address bar slides in or out. Setting the size
       // again would wipe and rebuild the canvas in the middle of a scroll.
       if (canvas.width === cw && canvas.height === ch) return;
@@ -236,39 +277,12 @@
     };
 
     // Large screens: draw with "object-fit: cover", so the frame fills the screen.
-    // Upright phones: filling the screen would zoom so far in that the fluke is cut off at
-    // both sides. There the frame is fitted to the screen's width instead. The space above
-    // and below it is filled with the same water: the first frame (open sea, no whale) is
-    // mirrored upward and downward from the frame's edges, and the moving frame fades into
-    // it. The sea then reads as one picture from top to bottom, with no visible join.
-    var fitWidth = function (img) { return phone && canvas.height / canvas.width > img.naturalHeight / img.naturalWidth; };
     var draw = function (img) {
       var cw = canvas.width, ch = canvas.height;
-      var fit = fitWidth(img);
-      var s = fit ? cw / img.naturalWidth : Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      if (fit) { ctx.drawImage(img, 0, 0, cw, ch); return; }
+      var s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
       var w = img.naturalWidth * s, h = img.naturalHeight * s;
-      ctx.drawImage(img, (cw - w) / 2, Math.round((ch - h) * (fit ? 0.44 : 0.5)), w, h);
-    };
-    var feather = function (img) {
-      if (!fitWidth(img)) return;
-      var cw = canvas.width, ch = canvas.height;
-      var h = img.naturalHeight * (cw / img.naturalWidth), y = Math.round((ch - h) * 0.44), f = h * 0.16;
-      var sea = frames[below(8)] || img;
-      ctx.save();
-      ctx.globalCompositeOperation = "destination-out";
-      var top = ctx.createLinearGradient(0, y, 0, y + f);
-      top.addColorStop(0, "rgba(0,0,0,1)"); top.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = top; ctx.fillRect(0, y - 2, cw, f + 2);
-      var bottom = ctx.createLinearGradient(0, y + h - f, 0, y + h);
-      bottom.addColorStop(0, "rgba(0,0,0,0)"); bottom.addColorStop(1, "rgba(0,0,0,1)");
-      ctx.fillStyle = bottom; ctx.fillRect(0, y + h - f, cw, f + 2);
-      // Painted behind what is already there: the still sea in the frame's own place (it
-      // shows through the faded edges), then mirrored above and below.
-      ctx.globalCompositeOperation = "destination-over";
-      ctx.drawImage(sea, 0, y, cw, h);
-      ctx.save(); ctx.translate(0, 2 * y + 1); ctx.scale(1, -1); ctx.drawImage(sea, 0, y, cw, h); ctx.restore();
-      ctx.save(); ctx.translate(0, 2 * (y + h) - 1); ctx.scale(1, -1); ctx.drawImage(sea, 0, y, cw, h); ctx.restore();
-      ctx.restore();
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
     };
     // Nearest loaded frame at or below i, and nearest loaded frame above i.
     var below = function (i) { for (; i >= 0; i--) if (frames[i]) return i; return -1; };
@@ -278,7 +292,7 @@
     // wheel glides through the frames. Neighbouring frames are blended by the
     // fraction in between, which hides the step from one frame to the next.
     var target = 0, smooth = -1, lastT = 0, lastF = -1, raf = 0;
-    var LAG = lenis ? 45 : 110; // ms; higher = softer, lower = tighter. Lenis already eases the scroll.
+    var LAG = (lenis || phone) ? 45 : 110; // ms; higher = softer, lower = tighter. Lenis already eases the scroll.
 
     var progress = function () {
       var r = whale.getBoundingClientRect();
@@ -288,7 +302,8 @@
 
     var render = function (p) {
       // Canvas takes over from the looping video during the first few percent of the scroll.
-      canvas.style.opacity = clamp(p / 0.03).toFixed(3);
+      var op = clamp(p / 0.03).toFixed(3);
+      if (canvas.style.opacity !== op) { canvas.style.opacity = op; if (sea) sea.style.opacity = op; }
       // Once the canvas covers it, the video is invisible: stop decoding it.
       if (heroVideo) {
         var userPaused = videoToggle && videoToggle.getAttribute("aria-pressed") === "true";
@@ -313,13 +328,11 @@
         var base = lo !== -1 ? lo : hi;
         if (base !== -1) {
           ctx.globalAlpha = 1;
-          if (fitWidth(frames[base])) ctx.clearRect(0, 0, canvas.width, canvas.height);
           draw(frames[base]);
           if (lo !== -1 && hi !== -1) {
             var mix = (f - lo) / (hi - lo);
             if (mix > 0.02) { ctx.globalAlpha = Math.min(1, mix); draw(frames[hi]); ctx.globalAlpha = 1; }
           }
-          feather(frames[base]);
           shown = base;
           lastF = f;
         }
@@ -362,7 +375,7 @@
             active++;
             var img = new Image();
             img.decoding = "async";
-            var ready = function () { frames[idx] = img; active--; update(); pump(); };
+            var ready = function () { frames[idx] = img; if (idx === 0) paintSea(); active--; update(); pump(); };
             // Unpack the picture before it counts as ready. Otherwise the first time it is
             // drawn, the unpacking happens in the middle of the scroll and the frame stutters.
             img.onload = function () { if (img.decode) img.decode().then(ready, ready); else ready(); };
