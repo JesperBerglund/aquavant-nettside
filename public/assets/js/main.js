@@ -773,7 +773,13 @@
     var rail = wrap.querySelector(".rail");
     var prev = wrap.querySelector("[data-rail-prev]"), next = wrap.querySelector("[data-rail-next]");
     if (!rail) return;
-    var step = function () { var c = rail.querySelector(".product"); return c ? c.getBoundingClientRect().width + 20 : 300; };
+    // Where each card starts, measured from the first card (so the real gap is always used).
+    var stops = function () {
+      var cards = rail.querySelectorAll(".product");
+      var first = cards.length ? cards[0].offsetLeft : 0;
+      return [].map.call(cards, function (c) { return c.offsetLeft - first; });
+    };
+    var step = function () { var st = stops(); return st.length > 1 ? st[1] - st[0] : 300; };
     var update = function () {
       var max = rail.scrollWidth - rail.clientWidth - 2;
       if (prev) prev.disabled = rail.scrollLeft <= 2;
@@ -818,11 +824,18 @@
       if (e.pointerId !== id || state === "idle") return;
       var was = state; state = "idle";
       if (was !== "drag") return;
-      // Carry a little momentum, then settle on the nearest card.
+      // Carry a little momentum, then settle on a card. A slow, held drag has no momentum,
+      // so the direction of the drag decides: once the row has clearly been pulled (more
+      // than 30 px), it always moves on to the next card that way and never snaps back.
       var v = 0, first = trail[0], last = trail[trail.length - 1];
       if (first && last && last.t > first.t) v = (last.x - first.x) / (last.t - first.t);
-      var w = step(), target = Math.round((rail.scrollLeft - v * 220) / w) * w;
-      target = Math.max(0, Math.min(maxLeft(), target));
+      var st = stops();
+      var near = function (x) { var best = 0; st.forEach(function (p, k) { if (Math.abs(p - x) < Math.abs(st[best] - x)) best = k; }); return best; };
+      var from = near(startLeft), to = near(rail.scrollLeft - v * 220);
+      var pulled = rail.scrollLeft - startLeft;
+      if (to === from && Math.abs(pulled) > 30) to = from + (pulled > 0 ? 1 : -1);
+      to = Math.max(0, Math.min(st.length - 1, to));
+      var target = Math.max(0, Math.min(maxLeft(), st[to] || 0));
       rail.scrollTo({ left: target, behavior: reduce ? "auto" : "smooth" });
       setTimeout(function () { rail.classList.remove("is-dragging"); }, 0);
     };

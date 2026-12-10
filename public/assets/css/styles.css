@@ -1323,3 +1323,65 @@ body:has(.pd-top) .site-header::before { opacity: 1; }
   .pd-facts > div { padding: 11px 0; }
   .rail-btn { width: 44px; height: 44px; }
 }
+
+/* Diagram on phones: an upright version that fits the screen, so nothing has to be panned. */
+.diagram .dg-tall { display: none; }
+@media (max-width: 760px) {
+  .diagram { overflow-x: visible; }
+  .diagram .dg-wide { display: none; }
+  .diagram .dg-tall { display: block; min-width: 0; width: 100%; max-width: 360px; margin-inline: auto; }
+}
+
+/* Home hero: the round pause/play button is not shown. It still appears for people who move
+   through the page with the keyboard (Tab), so the moving video can always be paused. */
+.video-toggle:not(:focus-visible) { opacity: 0 !important; pointer-events: none; }
+
+/* Phones: when the browser's address bar shrinks during a scroll, the screen gets taller.
+   The pinned whale picture is sized for the tall screen from the start, so no white strip
+   shows under it. The text and buttons still sit inside the shorter, always-visible part. */
+@supports (height: 100lvh) {
+  .whale.is-live { height: 320lvh; }
+  .whale.is-live + .band { margin-top: -100lvh; }
+  .whale.is-live .whale-pin { height: 100lvh; }
+  .whale.is-live .hero-content { margin-bottom: calc(100lvh - 100svh); }
+}
+.whale-pin { background: var(--abyss); }
+
+/* ---------- Phones: smaller cards and pictures ---------- */
+@media (max-width: 600px) {
+  /* Photos: wide instead of tall, so one photo never fills the whole screen. */
+  .media--tall { aspect-ratio: 4 / 3; }
+  .media--wide { aspect-ratio: 16 / 9; }
+  .page-hero { min-height: min(46svh, 380px); }
+
+  /* Product cards on the Products page: small picture on the left, text beside it. */
+  .pl-grid { border: 0; }
+  .pl-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 14px; align-items: start; min-height: 0; margin: 6px 0; padding: 12px; }
+  .pl-card + .pl-card::after { display: none; }
+  .pl-media { grid-column: 1; grid-row: 1 / span 4; aspect-ratio: 1; margin: 0; border-radius: 10px; }
+  .pl-card > .pl-tag, .pl-card > h3, .pl-card > p, .pl-card > .pl-foot { grid-column: 2; }
+  .pl-card > .pl-tag { justify-self: start; }
+  .pl-card h3 { margin: 8px 0 4px; }
+  .pl-card > p { font-size: var(--fs-small); }
+  .pl-foot { margin-top: 0; padding-top: 10px; }
+  .pl-facts { display: none; }
+
+  /* Home product row: lower picture. */
+  .rail > .product { flex-basis: 220px; }
+  .rail .product-media { aspect-ratio: 16 / 9; }
+
+  /* Service tiles: lower picture, tighter text. */
+  .tiles { gap: 14px; }
+  .tile .media { aspect-ratio: 5 / 2; }
+  .tile-body { padding: 18px; }
+  .tile:not(.tile--feature) .tile-body { padding-top: 40px; }
+  .tile-body ul { margin-top: .6rem; }
+
+  /* Founders on About: small portrait beside the name instead of a full-width photo. */
+  .person { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .person .portrait { width: 84px; border-radius: 12px; font-size: 1.4rem; }
+  .person.block { padding: 18px; }
+
+  /* Product page picture. */
+  .pd-media { aspect-ratio: 16 / 10; }
+}
