@@ -1385,3 +1385,64 @@ body:has(.pd-top) .site-header::before { opacity: 1; }
   /* Product page picture. */
   .pd-media { aspect-ratio: 16 / 10; }
 }
+
+/* Diagram on large phones and small tablets (between phone and desktop widths): the upright
+   version sits in a card of its own width, centred, instead of floating in a wide card. */
+@media (min-width: 481px) and (max-width: 760px) {
+  .diagram { max-width: 420px; margin-inline: auto; padding: 28px 32px; }
+  .diagram .dg-tall { max-width: none; }
+}
+
+/* Hero video: invisible until it is really playing; the still picture shows meanwhile.
+   Hides the play button iPhones draw on a video they refuse to autoplay (Low Power Mode). */
+.hero-media { background: var(--abyss) center / cover no-repeat; }
+.js .hero-media video { opacity: 0; transition: opacity .6s var(--ease-out); }
+.js .hero-media video.is-playing { opacity: 1; }
+
+/* Phones: a shorter whale section, so it takes less scrolling to get past it. The blue band
+   then slides in over a shorter stretch, so the whale is still seen rising first. */
+@media (max-width: 767px) {
+  .whale.is-live { height: 230svh; }
+  .whale.is-live + .band { margin-top: -45svh; }
+  @supports (height: 100lvh) {
+    .whale.is-live { height: 230lvh; }
+    .whale.is-live + .band { margin-top: -45lvh; }
+  }
+}
+
+/* Footer on phones: the three link lists sit side by side instead of one long column. */
+@media (max-width: 600px) {
+  .site-footer { padding-top: 92px; padding-bottom: 24px; }
+  .footer-top { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 14px; }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-brand > img { width: 180px; margin: -16px 0 6px -16px; }
+  .footer-mv { margin-top: 16px; }
+  .footer-brand .footer-mv img { width: auto; height: 40px; margin: 0 0 0 -9px; }
+  .footer-col h2 { font-size: .875rem; margin-bottom: .7rem; }
+  .footer-col ul { gap: 8px; }
+  .footer-col a, .footer-col li { font-size: .8125rem; overflow-wrap: anywhere; }
+  .footer-bottom { margin-top: 28px; font-size: .75rem; }
+}
+
+/* Products page on phones: the cards are dark blue from the start (there is no mouse to
+   hover with), and they do not lift or change when tapped. */
+@media (max-width: 600px) {
+  .pl-card, .pl-card:hover, .pl-card:focus-within { color: #fff; box-shadow: none; transform: none; }
+  .pl-card::before { opacity: 1; }
+  .pl-card .pl-tag { background: rgba(255,255,255,.16); color: #fff; }
+  .pl-card > p, .pl-card .pl-facts { color: var(--on-dark-muted); }
+  .pl-card .pl-link { color: #fff; }
+}
+
+/* Products page, phone layout: always one card per row, with a gap between them. Without
+   this, a slightly wider screen fitted two cards side by side and they touched. */
+@media (max-width: 600px) {
+  .pl-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; overflow: visible; }
+  .pl-card { margin: 0; }
+}
+
+/* Products page, phone layout: the heading and intro are left-aligned with the cards. */
+@media (max-width: 600px) {
+  .pl-head { text-align: left; margin-inline: 0; max-width: none; }
+  .pl-head .lead { margin-inline: 0; }
+}

@@ -162,6 +162,20 @@
   /* ---------- Hero video: pause button, still image for reduced motion / data saver ---------- */
   var video = document.querySelector(".hero-media video");
   var videoBtn = document.querySelector(".video-toggle");
+  if (video) {
+    // The video only becomes visible once it is really playing. Until then the still picture
+    // behind it shows. This matters on iPhones in Low Power Mode, which refuse to autoplay
+    // and would otherwise draw their own large play button on top of the video.
+    var showVideo = function () { video.classList.add("is-playing"); };
+    video.addEventListener("playing", showVideo);
+    if (!video.paused && video.currentTime > 0) showVideo();
+    // After the visitor's first touch the phone allows playback, so try once more.
+    var retry = function () {
+      document.removeEventListener("touchend", retry);
+      if (video.paused && !(videoBtn && videoBtn.getAttribute("aria-pressed") === "true")) video.play().catch(function () {});
+    };
+    document.addEventListener("touchend", retry, { passive: true });
+  }
   if (video && videoBtn) {
     var saveData = navigator.connection && navigator.connection.saveData;
     function setPaused(paused) {
@@ -221,12 +235,31 @@
       shown = -1;
     };
 
-    // Draw with "object-fit: cover" so the frame fills the screen at any aspect ratio.
+    // Large screens: draw with "object-fit: cover", so the frame fills the screen.
+    // Upright phones: filling the screen would zoom so far in that the fluke is cut off at
+    // both sides. There the frame is fitted to the screen's width instead, and its top and
+    // bottom edges are faded out so the still ocean underneath shows above and below it.
+    var fitWidth = function (img) { return phone && canvas.height / canvas.width > img.naturalHeight / img.naturalWidth; };
     var draw = function (img) {
       var cw = canvas.width, ch = canvas.height;
-      var s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      var fit = fitWidth(img);
+      var s = fit ? cw / img.naturalWidth : Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
       var w = img.naturalWidth * s, h = img.naturalHeight * s;
-      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) * (fit ? 0.44 : 0.5), w, h);
+    };
+    var feather = function (img) {
+      if (!fitWidth(img)) return;
+      var cw = canvas.width, ch = canvas.height;
+      var h = img.naturalHeight * (cw / img.naturalWidth), y = (ch - h) * 0.44, f = h * 0.24;
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      var top = ctx.createLinearGradient(0, y, 0, y + f);
+      top.addColorStop(0, "rgba(0,0,0,1)"); top.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = top; ctx.fillRect(0, y - 2, cw, f + 2);
+      var bottom = ctx.createLinearGradient(0, y + h - f, 0, y + h);
+      bottom.addColorStop(0, "rgba(0,0,0,0)"); bottom.addColorStop(1, "rgba(0,0,0,1)");
+      ctx.fillStyle = bottom; ctx.fillRect(0, y + h - f, cw, f + 2);
+      ctx.restore();
     };
     // Nearest loaded frame at or below i, and nearest loaded frame above i.
     var below = function (i) { for (; i >= 0; i--) if (frames[i]) return i; return -1; };
@@ -271,11 +304,13 @@
         var base = lo !== -1 ? lo : hi;
         if (base !== -1) {
           ctx.globalAlpha = 1;
+          if (fitWidth(frames[base])) ctx.clearRect(0, 0, canvas.width, canvas.height);
           draw(frames[base]);
           if (lo !== -1 && hi !== -1) {
             var mix = (f - lo) / (hi - lo);
             if (mix > 0.02) { ctx.globalAlpha = Math.min(1, mix); draw(frames[hi]); ctx.globalAlpha = 1; }
           }
+          feather(frames[base]);
           shown = base;
           lastF = f;
         }
