@@ -1446,3 +1446,122 @@ body:has(.pd-top) .site-header::before { opacity: 1; }
   .pl-head { text-align: left; margin-inline: 0; max-width: none; }
   .pl-head .lead { margin-inline: 0; }
 }
+
+/* The MicroVant series card on phones and narrow screens: each product is one compact row
+   with the name on the left, the status tag on the right and the description under them. */
+@media (max-width: 759px) {
+  .series-logo { width: 150px; margin: -14px 0 8px -13px; }
+  .series { margin-top: 18px; }
+  .series li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 13px 0; align-items: center; }
+  .series h3 { grid-column: 1; grid-row: 1; font-size: 1.0625rem; }
+  .series .status { grid-column: 2; grid-row: 1; margin: 0; font-size: .75rem; padding: 4px 10px; }
+  .series p { grid-column: 1 / -1; grid-row: 2; font-size: var(--fs-small); }
+  .series li:last-child { border-bottom: 0; padding-bottom: 0; }
+}
+@media (max-width: 380px) {
+  .series li { grid-template-columns: minmax(0, 1fr); }
+  .series .status { grid-column: 1; grid-row: 3; justify-self: start; margin-top: 4px; }
+}
+
+/* Phones and tablets: more air between the last section of a page and the footer. */
+@media (max-width: 1024px) {
+  .site-footer { margin-top: clamp(56px, 9vw, 88px); }
+}
+
+/* The team card on the home page, phones: a short intro, smaller portraits and the three
+   figures side by side, so the card is roughly one screen tall instead of two. */
+@media (max-width: 600px) {
+  .team-block { gap: 20px; }
+  .team-intro .lead { font-size: var(--fs-small); }
+  .team-intro .btn-row { margin-top: 16px; }
+  .founders { gap: 12px; }
+  .founder-photo { aspect-ratio: 1 / 1; margin-bottom: 10px; }
+  .founder-photo img { object-position: 50% 20%; }
+  .founder-name { font-size: 1rem; }
+  .founder-role, .founder-focus { font-size: .8125rem; }
+  .founder-focus { margin-top: 4px; }
+  .team-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 18px; }
+  .team-stats .stat { padding: 0; border: 0; margin: 0; }
+  .team-stats .stat strong { font-size: 1.5rem; line-height: 1.1; }
+  .team-stats .stat span { font-size: .75rem; line-height: 1.35; }
+}
+
+/* Series card on tablets: a narrower name column, so the description is not squeezed. */
+@media (min-width: 760px) and (max-width: 1023px) {
+  .series li { grid-template-columns: minmax(190px, 210px) minmax(0, 1fr) auto; gap: 20px; }
+}
+
+/* ---------- Phones and small tablets: one compact card pattern ----------
+   Cards follow the product cards: a small picture or icon on the left and the text beside
+   it, so no single card fills the whole screen. */
+@media (max-width: 759px) {
+  /* Service cards: small square photo on the left instead of a wide photo on top. */
+  .tiles { gap: 12px; }
+  .tile, .tile--feature { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 12px; }
+  .tile .media, .tile--feature .media { width: 96px; aspect-ratio: 1; min-height: 0; border-radius: 10px; }
+  .tile .tile-body, .tile:not(.tile--feature) .tile-body { padding: 2px 4px 2px 0; }
+  .tile:not(.tile--feature) .tile-body::before { right: 2px; top: 4px; font-size: .75rem; }
+  .tile:not(.tile--feature) .tile-body h3 { padding-right: 28px; }
+  .tile-icon { display: none; }
+  .tile-body h3 { font-size: 1.0625rem; margin-bottom: .25em; }
+  .tile-body p, .tile-body li { font-size: var(--fs-small); }
+  .tile-body ul { margin-top: .5rem; }
+  .tile-body li + li { margin-top: 3px; }
+  .tile-body .btn-row { margin-top: 12px; }
+  .tile:hover { transform: none; box-shadow: none; }
+
+  /* Antigen / MicroVant / Immune response: icon on the left, text beside it. */
+  .mechanism { gap: 12px; }
+  .mechanism figure { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 16px; }
+  .mechanism svg { grid-row: 1 / span 2; width: 52px; height: 52px; padding: 10px; margin: 0; border-radius: 14px; }
+  .mechanism h3 { font-size: 1.0625rem; margin: 2px 0 .2em; padding-right: 28px; }
+  .mechanism p { font-size: var(--fs-small); }
+  .mechanism figure::before { right: 16px; top: 16px; font-size: .75rem; }
+
+  /* Diagram: a narrower card, so the whole flow is seen at once. */
+  .diagram { max-width: none; margin-inline: 0; padding: 22px 24px; }
+  .diagram .dg-tall { max-width: 308px; }
+}
+
+/* ---------- Tablets and phones: reading rhythm ----------
+   One clear order on every page: small label, heading, short intro, then the content.
+   Text lines are kept short enough to read, big statements are scaled down so they do not
+   shout over the headings, and the gaps follow one scale (tight inside a group, wider
+   between groups, widest between sections). */
+@media (min-width: 601px) and (max-width: 1023px) {
+  :root {
+    --fs-h1: 2.4rem;
+    --fs-h2: 1.8rem;
+    --fs-h3: 1.3rem;
+    --fs-h4: 1.125rem;
+    --fs-pretitle: 1rem;
+    --gutter: 32px;
+    --section: 72px;
+  }
+  .media--tall { aspect-ratio: 16 / 10; }
+  .media--wide { aspect-ratio: 16 / 9; }
+  .band { padding-block: 64px; }
+}
+@media (max-width: 1023px) {
+  main p { max-width: 62ch; }
+  h1, h2, h3 { text-wrap: balance; }
+  .statement { font-size: clamp(1.2rem, 3.2vw, 1.6rem); line-height: 1.22; letter-spacing: -0.01em; max-width: 30em; }
+  .band-body { gap: 12px; margin-top: 20px; }
+  .band-body p { font-size: var(--fs-body); }
+  .band .btn-row { margin-top: 24px; }
+  .label { margin-bottom: .45rem; }
+  .section-head { gap: 14px; margin-bottom: clamp(20px, 3.5vw, 32px); }
+  .section-head .lead { margin-top: .6rem; }
+  .block > h2 + .lead, .block > h2 + p { margin-top: .6rem; }
+}
+
+/* Footer on tablets and large phones: the three link lists sit side by side under the logo,
+   instead of one long column. */
+@media (min-width: 601px) and (max-width: 899px) {
+  .site-footer { padding-top: 120px; }
+  .footer-top { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-col h2 { margin-bottom: .75rem; }
+  .footer-col ul { gap: 8px; }
+  .footer-col a, .footer-col li { font-size: var(--fs-small); }
+}

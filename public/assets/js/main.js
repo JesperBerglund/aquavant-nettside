@@ -237,20 +237,23 @@
 
     // Large screens: draw with "object-fit: cover", so the frame fills the screen.
     // Upright phones: filling the screen would zoom so far in that the fluke is cut off at
-    // both sides. There the frame is fitted to the screen's width instead, and its top and
-    // bottom edges are faded out so the still ocean underneath shows above and below it.
+    // both sides. There the frame is fitted to the screen's width instead. The space above
+    // and below it is filled with the same water: the first frame (open sea, no whale) is
+    // mirrored upward and downward from the frame's edges, and the moving frame fades into
+    // it. The sea then reads as one picture from top to bottom, with no visible join.
     var fitWidth = function (img) { return phone && canvas.height / canvas.width > img.naturalHeight / img.naturalWidth; };
     var draw = function (img) {
       var cw = canvas.width, ch = canvas.height;
       var fit = fitWidth(img);
       var s = fit ? cw / img.naturalWidth : Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
       var w = img.naturalWidth * s, h = img.naturalHeight * s;
-      ctx.drawImage(img, (cw - w) / 2, (ch - h) * (fit ? 0.44 : 0.5), w, h);
+      ctx.drawImage(img, (cw - w) / 2, Math.round((ch - h) * (fit ? 0.44 : 0.5)), w, h);
     };
     var feather = function (img) {
       if (!fitWidth(img)) return;
       var cw = canvas.width, ch = canvas.height;
-      var h = img.naturalHeight * (cw / img.naturalWidth), y = (ch - h) * 0.44, f = h * 0.24;
+      var h = img.naturalHeight * (cw / img.naturalWidth), y = Math.round((ch - h) * 0.44), f = h * 0.16;
+      var sea = frames[below(8)] || img;
       ctx.save();
       ctx.globalCompositeOperation = "destination-out";
       var top = ctx.createLinearGradient(0, y, 0, y + f);
@@ -259,6 +262,12 @@
       var bottom = ctx.createLinearGradient(0, y + h - f, 0, y + h);
       bottom.addColorStop(0, "rgba(0,0,0,0)"); bottom.addColorStop(1, "rgba(0,0,0,1)");
       ctx.fillStyle = bottom; ctx.fillRect(0, y + h - f, cw, f + 2);
+      // Painted behind what is already there: the still sea in the frame's own place (it
+      // shows through the faded edges), then mirrored above and below.
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.drawImage(sea, 0, y, cw, h);
+      ctx.save(); ctx.translate(0, 2 * y + 1); ctx.scale(1, -1); ctx.drawImage(sea, 0, y, cw, h); ctx.restore();
+      ctx.save(); ctx.translate(0, 2 * (y + h) - 1); ctx.scale(1, -1); ctx.drawImage(sea, 0, y, cw, h); ctx.restore();
       ctx.restore();
     };
     // Nearest loaded frame at or below i, and nearest loaded frame above i.
