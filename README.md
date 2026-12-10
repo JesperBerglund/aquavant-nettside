@@ -71,6 +71,17 @@ Fortrolige tall fra kunden er bevisst holdt utenfor nettsiden.
 
 Fotoene, portrettene av Kjetil og Cheng og delingsbildet kan byttes under **Images** i Pages CMS. Opplastede bilder havner i `public/assets/img/uploads/`, og byggesteget lager komprimerte kopier i riktig størrelse i `public/assets/img/cms/` (beskåret til 4:5 for portretter og 1200 × 630 for delingsbildet). Uten bilde vises initialene i portrettet. Hvalanimasjonen, havvideoen og logoene kan ikke byttes i verktøyet.
 
+## Produktsiden
+
+Produktene ligger som en liste i `content/products.json`. I redigeringsverktøyet heter den «Products (the Products page)». Der kan dere legge til, slette og dra produkter i ny rekkefølge, og siden oppdaterer seg selv etter omtrent ett minutt.
+
+- Hvert produkt har navn, kategori (adjuvans eller vaksinasjonsutstyr), statusmerke, beskrivelse på engelsk og norsk, et valgfritt bilde og valgfrie fakta (for eksempel «Utviklet for: Tilapia»).
+- Produktsiden viser ett høyt kort per produkt, side om side. Når det finnes produkter i begge kategorier, kommer det knapper over kortene for å velge kategori.
+- Mangler norsk tekst, vises den engelske. Et bilde vises øverst på produktkortet og i produktraden på forsiden. Produkter uten bilde får en blå flis med MicroVant-merket på samme plass. Kvadratiske eller liggende bilder passer best.
+- Hvert produkt får sin egen side automatisk (for eksempel `product-micro-gen.html`). Kortene lenker dit. Feltet «More about the product» vises bare på denne siden.
+- Lenken «Spør om dette produktet» åpner kontaktskjemaet med produktnavnet fylt inn.
+- Nye kategorier, nye felt og endringer i utseendet gjøres i `build.mjs` og `.pages.yml`, ikke i redigeringsverktøyet.
+
 ## Kontaktskjemaet
 
 Skjemaet sendes til Netlify Forms (gratis, uten kredittbruk). Netlify lagrer meldingen og sender den på e-post til begge grunnleggerne. Oppsettet ligger i Netlify under **Forms**: «form detection» må være slått på, og e-postvarsler ligger under **Form notifications**. Innsendte meldinger kan leses og slettes samme sted. Et skjult felt (`bot-field`) stopper det meste av spam.

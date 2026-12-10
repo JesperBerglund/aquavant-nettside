@@ -751,3 +751,175 @@
   /* ---------- Footer year ---------- */
   document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();
+
+// Arriving from a product card ("Ask about this product"): start the message with the product name.
+(function () {
+  var product = new URLSearchParams(location.search).get("product");
+  var message = document.querySelector('form[name="contact"] textarea');
+  if (!product || !message || message.value) return;
+  var lead = document.documentElement.lang === "nb" ? "Jeg vil gjerne vite mer om " : "I would like to know more about ";
+  message.value = lead + product.slice(0, 80) + ". ";
+})();
+
+// Product row on the home page: arrows scroll one card at a time, and the mouse can drag it
+// sideways. Touch screens swipe it natively.
+(function () {
+  document.querySelectorAll("[data-rail]").forEach(function (wrap) {
+    var rail = wrap.querySelector(".rail");
+    var prev = wrap.querySelector("[data-rail-prev]"), next = wrap.querySelector("[data-rail-next]");
+    if (!rail) return;
+    var step = function () { var c = rail.querySelector(".product"); return c ? c.getBoundingClientRect().width + 20 : 300; };
+    var update = function () {
+      var max = rail.scrollWidth - rail.clientWidth - 2;
+      if (prev) prev.disabled = rail.scrollLeft <= 2;
+      if (next) next.disabled = rail.scrollLeft >= max;
+      var none = max <= 2;
+      if (prev) prev.parentNode.hidden = none;
+      rail.style.cursor = none ? "auto" : "";
+    };
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var go = function (dir) { rail.scrollBy({ left: dir * step(), behavior: reduce ? "auto" : "smooth" }); };
+    if (prev) prev.addEventListener("click", function () { go(-1); });
+    if (next) next.addEventListener("click", function () { go(1); });
+    rail.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+
+    // Sideways movement is ours, up-and-down stays the page's. A gesture has to be clearly
+    // horizontal before the row moves, so scrolling down the page across the cards never
+    // drags them sideways. (CSS touch-action: pan-y lets the browser keep vertical swipes.)
+    rail.classList.add("is-js");
+    var startX = 0, startY = 0, startLeft = 0, state = "idle", moved = false, id = null, trail = [];
+    var maxLeft = function () { return rail.scrollWidth - rail.clientWidth; };
+    rail.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      state = "pending"; moved = false; id = e.pointerId;
+      startX = e.clientX; startY = e.clientY; startLeft = rail.scrollLeft; trail = [];
+    });
+    rail.addEventListener("pointermove", function (e) {
+      if (state === "idle" || e.pointerId !== id) return;
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      if (state === "pending") {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) < Math.abs(dy) * 1.4) { state = "idle"; return; } // a vertical move: leave it to the page
+        state = "drag"; moved = true; rail.classList.add("is-dragging");
+        try { rail.setPointerCapture(id); } catch (err) {}
+      }
+      rail.scrollLeft = startLeft - dx;
+      trail.push({ x: e.clientX, t: e.timeStamp });
+      if (trail.length > 6) trail.shift();
+    });
+    var end = function (e) {
+      if (e.pointerId !== id || state === "idle") return;
+      var was = state; state = "idle";
+      if (was !== "drag") return;
+      // Carry a little momentum, then settle on the nearest card.
+      var v = 0, first = trail[0], last = trail[trail.length - 1];
+      if (first && last && last.t > first.t) v = (last.x - first.x) / (last.t - first.t);
+      var w = step(), target = Math.round((rail.scrollLeft - v * 220) / w) * w;
+      target = Math.max(0, Math.min(maxLeft(), target));
+      rail.scrollTo({ left: target, behavior: reduce ? "auto" : "smooth" });
+      setTimeout(function () { rail.classList.remove("is-dragging"); }, 0);
+    };
+    rail.addEventListener("pointerup", end);
+    rail.addEventListener("pointercancel", end);
+    // A drag must not also count as a click on a link inside a card.
+    rail.addEventListener("click", function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    rail.addEventListener("dragstart", function (e) { e.preventDefault(); });
+
+    // Trackpads and mouse wheels: each gesture is locked to one direction.
+    // Sideways: only the row moves, the page stays put. Up/down: only the page moves, the row stays put.
+    var axis = "", lastWheel = 0, lockLeft = 0, against = 0;
+    rail.addEventListener("wheel", function (e) {
+      if (e.ctrlKey) return;
+      if (e.timeStamp - lastWheel > 160) axis = "";
+      lastWheel = e.timeStamp;
+      var ax = Math.abs(e.deltaX), ay = Math.abs(e.deltaY);
+      if (!axis) {
+        if (ax < 2 && ay < 2) { e.preventDefault(); return; }
+        axis = ax > ay * 1.4 ? "x" : "y";
+        lockLeft = rail.scrollLeft;
+        against = 0;
+      } else {
+        // A new gesture can start while the last one is still gliding to a stop.
+        // Two events that clearly point the other way switch the direction at once.
+        var other = axis === "x" ? (ay > 3 && ay > ax * 2) : (ax > 3 && ax > ay * 2);
+        against = other ? against + 1 : 0;
+        if (against >= 2) { axis = axis === "x" ? "y" : "x"; lockLeft = rail.scrollLeft; against = 0; }
+      }
+      if (axis === "x") {
+        e.preventDefault();
+        e.stopPropagation();
+        var max = rail.scrollWidth - rail.clientWidth;
+        rail.scrollLeft = Math.max(0, Math.min(max, rail.scrollLeft + e.deltaX));
+      }
+    }, { passive: false });
+    rail.addEventListener("scroll", function () {
+      if (state === "idle" && axis === "y" && performance.now() - lastWheel < 160 && rail.scrollLeft !== lockLeft) rail.scrollLeft = lockLeft;
+    }, { passive: true });
+  });
+})();
+
+
+/* ---------- Products page: category buttons ---------- */
+(function () {
+  var pl = document.querySelector("[data-pl]");
+  if (!pl) return;
+  var tabs = [].slice.call(pl.querySelectorAll("[data-pl-tab]"));
+  var cards = [].slice.call(pl.querySelectorAll("[data-pl-cat]"));
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var cat = tab.getAttribute("data-pl-tab");
+      tabs.forEach(function (t) { t.setAttribute("aria-pressed", t === tab ? "true" : "false"); });
+      cards.forEach(function (c) { c.hidden = !!cat && c.getAttribute("data-pl-cat") !== cat; });
+    });
+  });
+})();
+
+/* ---------- Product pages: switch product in place ---------- */
+/* Clicking one of the "Other products" swaps the product shown on the page, without
+   loading a new page and jumping to the top. The address and the Back button still work.
+   If anything fails, the link simply opens the product's page the normal way. */
+(function () {
+  if (!document.querySelector(".pd") || !window.fetch || !window.DOMParser || !history.pushState) return;
+  var PARTS = [".pd-head", ".pd", ".pm-grid"];
+  var busy = false;
+  function swap(url, push) {
+    if (busy) return;
+    busy = true;
+    var pd = document.querySelector(".pd");
+    pd.classList.add("is-swapping");
+    fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, "text/html");
+      var fresh = PARTS.map(function (sel) { return doc.querySelector(sel); });
+      var old = PARTS.map(function (sel) { return document.querySelector(sel); });
+      if (fresh.concat(old).some(function (n) { return !n; })) throw new Error("layout");
+      setTimeout(function () {
+        fresh.forEach(function (n, i) {
+          // Pictures in the fetched page point relative to it, which is the same folder as this page.
+          n.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
+          if (i === 1) n.classList.add("is-swapping");
+          old[i].replaceWith(document.importNode(n, true));
+        });
+        document.title = doc.title;
+        var langNew = doc.querySelectorAll(".lang a"), langOld = document.querySelectorAll(".lang a");
+        if (langNew.length === langOld.length) langOld.forEach(function (a, i) { a.setAttribute("href", langNew[i].getAttribute("href")); });
+        if (push) history.pushState({ product: true }, "", url);
+        var now = document.querySelector(".pd");
+        void now.offsetWidth;
+        now.classList.remove("is-swapping");
+        busy = false;
+      }, 180);
+    }).catch(function () { location.href = url; });
+  }
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest(".pm-card");
+    if (!a) return;
+    e.preventDefault();
+    swap(a.getAttribute("href"), true);
+  });
+  window.addEventListener("popstate", function () {
+    if (/product-[^/]*\.html$/.test(location.pathname)) swap(location.pathname, false); else location.reload();
+  });
+})();

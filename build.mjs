@@ -19,16 +19,23 @@ const COMPANY = readJson("content/site.json");
 const EMAIL = COMPANY.email.trim();
 const EMAIL2 = COMPANY.email2.trim();
 const ORG_NO = (COMPANY.orgno || "").trim() || "[000 000 000]";
-const LINKEDIN = (COMPANY.linkedin || "").trim() || "https://www.linkedin.com/";
+// No LinkedIn page yet: the links are hidden until an address is filled in under Company details.
+const LINKEDIN = (COMPANY.linkedin || "").trim();
 
-const PAGES = ["index", "technology", "services", "about", "contact", "privacy", "404"];
+const PAGES = ["index", "technology", "products", "services", "about", "contact", "privacy", "404"];
 
 const L = {
   en: {
     htmlLang: "en", ogLocale: "en_GB", dir: "", name: "English",
     skip: "Skip to content", menuOpen: "Open menu", menuClose: "Close menu", navLabel: "Main", menuWord: "Menu",
     menuTagline: "Adjuvants for fish vaccines. Oslo, Norway.",
-    nav: { technology: "Technology", services: "Services", about: "About", contact: "Contact" },
+    nav: { technology: "Technology", products: "Products", services: "Services", about: "About", contact: "Contact" },
+    products: {
+      cat: { adjuvant: "MicroVant adjuvants", equipment: "Vaccination equipment" },
+      status: { validation: "Final validation pending", planned: "Planned", available: "Available" },
+      ask: "Ask about this product", view: "View product", others: "Other products", facts: "Product facts", about: "About this product", titleTail: "MicroVant adjuvant series | AquaVant", all: "All products", prev: "Previous products", next: "Next products", empty: "Our products will be listed here shortly.",
+      type: "Type", one: { adjuvant: "Adjuvant", equipment: "Equipment" }, statusLabel: "Status", prevOne: "Previous product", nextOne: "Next product", choose: "Show category", allTab: "All products",
+    },
     home: "Home", tab: "Talk to us",
     langLabel: "Language",
     footerLine: "Adjuvant technology for fish vaccines. Developed in Oslo for global aquaculture.",
@@ -43,7 +50,13 @@ const L = {
     htmlLang: "nb", ogLocale: "nb_NO", dir: "no/", name: "Norsk",
     skip: "Gå til innholdet", menuOpen: "Åpne meny", menuClose: "Lukk meny", navLabel: "Hovedmeny", menuWord: "Meny",
     menuTagline: "Adjuvanser til fiskevaksiner. Oslo, Norge.",
-    nav: { technology: "Teknologi", services: "Tjenester", about: "Om oss", contact: "Kontakt" },
+    nav: { technology: "Teknologi", products: "Produkter", services: "Tjenester", about: "Om oss", contact: "Kontakt" },
+    products: {
+      cat: { adjuvant: "MicroVant-adjuvanser", equipment: "Vaksinasjonsutstyr" },
+      status: { validation: "Endelig validering gjenstår", planned: "Planlagt", available: "Tilgjengelig" },
+      ask: "Spør om dette produktet", view: "Se produktet", others: "Andre produkter", facts: "Produktfakta", about: "Om dette produktet", titleTail: "MicroVant-adjuvanser | AquaVant", all: "Alle produkter", prev: "Forrige produkter", next: "Neste produkter", empty: "Produktene våre kommer her om kort tid.",
+      type: "Type", one: { adjuvant: "Adjuvans", equipment: "Utstyr" }, statusLabel: "Status", prevOne: "Forrige produkt", nextOne: "Neste produkt", choose: "Vis kategori", allTab: "Alle produkter",
+    },
     home: "Hjem", tab: "Snakk med oss",
     langLabel: "Språk",
     footerLine: "Adjuvansteknologi for fiskevaksiner. Utviklet i Oslo for global havbruksnæring.",
@@ -56,7 +69,7 @@ const L = {
   },
 };
 
-const NAV_KEYS = ["technology", "services", "about", "contact"];
+const NAV_KEYS = ["technology", "products", "services", "about", "contact"];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const pageFile = (key) => (key === "index" ? "index.html" : `${key}.html`);
 const pageUrl = (lang, key) => `${SITE}/${L[lang].dir}${key === "index" ? "" : `${key}.html`}`;
@@ -178,7 +191,7 @@ function layout(lang, key, meta, body) {
         <div class="menu-contact">
           <a href="mailto:${esc(EMAIL)}">${EMAIL}</a>
           <a href="mailto:${esc(EMAIL2)}">${EMAIL2}</a>
-          <a href="${esc(LINKEDIN)}" rel="noopener">${t.linkedin}</a>
+          ${LINKEDIN ? `<a href="${esc(LINKEDIN)}" rel="noopener">${t.linkedin}</a>` : ""}
         </div>
       </div>
     </div>
@@ -217,7 +230,7 @@ ${body.replace(/\{\{root\}\}/g, r).replace(/\{\{email\}\}/g, EMAIL).replace(/\{\
           <ul>
             <li><a href="mailto:${esc(EMAIL)}">${t.email} Kjetil</a></li>
             <li><a href="mailto:${esc(EMAIL2)}">${t.email} Cheng</a></li>
-            <li><a href="${esc(LINKEDIN)}" rel="noopener">${t.linkedin}</a></li>
+            ${LINKEDIN ? `<li><a href="${esc(LINKEDIN)}" rel="noopener">${t.linkedin}</a></li>` : ""}
             <li><a href="${link("privacy")}">${t.privacy}</a></li>
           </ul>
         </div>
@@ -245,7 +258,7 @@ ${body.replace(/\{\{root\}\}/g, r).replace(/\{\{email\}\}/g, EMAIL).replace(/\{\
 let sharp = null;
 try { sharp = (await import("sharp")).default; }
 catch { console.warn("sharp is not available: uploaded images cannot be processed (run `npm install`)."); }
-const SHIPPED = /^assets\/img\/(fjord|production|lab|emulsion|vaccination|trials|og-image|team\/kjetil-fyrand)(-800)?\.jpg$/;
+const SHIPPED = /^assets\/img\/(fjord|production|lab|emulsion|vaccination|trials|og-image|team\/kjetil-fyrand|team\/cheng-xu)(-800)?\.jpg$/;
 function jpegSize(file) {
   const b = readFileSync(file);
   for (let i = 2; i < b.length - 9;) {
@@ -262,8 +275,8 @@ const KIND = { kjetil: "portrait", cheng: "portrait", share: "share" };
 const CROP = { portrait: [600, 750], share: [1200, 630] };
 const made = new Set();
 
-async function prepareImage(slot, kind) {
-  const rel = (IMAGES[slot]?.image || "").trim().replace(/^\/+/, "");
+async function prepareImage(slot, kind, file0) {
+  const rel = (file0 ?? IMAGES[slot]?.image ?? "").trim().replace(/^\/+/, "");
   if (!rel) {
     if (kind === "portrait") return null; // shows the initials instead
     throw new Error(`content/images.json: choose an image for "${slot}"`);
@@ -303,7 +316,201 @@ async function prepareImage(slot, kind) {
 
 const IMG = {};
 for (const slot of Object.keys(IMAGES)) IMG[slot] = await prepareImage(slot, KIND[slot] || "photo");
+
+// ---------- Products page ----------
+// content/products.json is a list the client edits in Pages CMS: add, remove and reorder
+// products there and the page follows. A product without a photo gets a designed tile.
+const PRODUCTS = (readJson("content/products.json").products || []).filter((p) => p && (p.name || "").trim());
+const PIMG = [];
+for (const [i, p] of PRODUCTS.entries()) {
+  PIMG[i] = null;
+  if (!(p.image || "").trim()) continue;
+  const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x";
+  try { PIMG[i] = await prepareImage(`product-${i}-${slug}`, "photo", p.image); }
+  catch (e) { console.warn(`Products: photo for "${p.name}" skipped (${e.message})`); }
+}
 if (existsSync(CMS_DIR)) for (const f of readdirSync(CMS_DIR)) if (!made.has(f)) rmSync(join(CMS_DIR, f));
+
+const EQUIPMENT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 3 4 4M19 5l-4.5 4.5M11.5 6.5l6 6M13 8l-7.5 7.5a1.5 1.5 0 0 0 0 2.100l.9.900a1.500 1.500 0 0 0 2.100 0L16 11M5.500 18.500 3 21M9.500 11.500l1.500 1.500M7.500 13.500 9 15"/></svg>';
+// Each product's short name for its page address. Two products with the same name get a number added.
+const PRODUCT_IDS = [];
+for (const [i, p] of PRODUCTS.entries()) {
+  const base = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `product-${i + 1}`;
+  let id = base, n = 2;
+  while (PRODUCT_IDS.includes(id)) id = `${base}-${n++}`;
+  PRODUCT_IDS.push(id);
+}
+const productId = (p, i) => PRODUCT_IDS[i];
+const productKey = (p, i) => `product-${productId(p, i)}`;
+const productCard = (lang, p, i, n, cat, tag) => {
+  const t = L[lang].products;
+  const name = esc(p.name.trim());
+  const text = esc(((lang === "no" ? p.text_no : p.text_en) || p.text_en || p.text_no || "").trim());
+  const status = t.status[p.status];
+  const img = PIMG[i];
+  const media = img
+    ? `<div class="product-media"><img src="{{root}}${img.small}" srcset="{{root}}${img.small} ${img.sw}w, {{root}}${img.src} ${img.w}w" sizes="(min-width: 760px) 33vw, 100vw" width="${img.w}" height="${img.h}" alt="${name}" loading="lazy" draggable="false"></div>`
+    : `<div class="product-media product-media--tile product-media--${cat} v${n % 3}" aria-hidden="true">${cat === "equipment" ? EQUIPMENT_ICON : `<img src="{{root}}assets/logo/microvant-symbol-white.svg" alt="" width="60" height="68" loading="lazy" draggable="false">`}</div>`;
+  return `            <article class="product" data-cms="${esc(`Products › ${p.name.trim()}`)}">
+              ${media}
+              <div class="product-body">
+                <${tag}>${name}</${tag}>
+                ${text ? `<p>${text}</p>` : ""}
+                <div class="product-foot">
+                  ${status ? `<span class="status status--light${p.status === "planned" ? " is-next" : ""}">${esc(status)}</span>` : "<span></span>"}
+                  <a class="text-link product-link" href="${productKey(p, i)}.html">${esc(t.view)}</a>
+                </div>
+              </div>
+            </article>`;
+};
+const productCat = (lang, p) => { const cats = Object.keys(L[lang].products.cat); return cats.includes(p.category) ? p.category : cats[0]; };
+// One tall product card (Products page, and "other products" on a product's own page).
+function plCard(lang, p, i) {
+  const t = L[lang].products, no = lang === "no", cat = productCat(lang, p);
+  const name = esc(p.name.trim());
+  const text = esc(((no ? p.text_no : p.text_en) || p.text_en || p.text_no || "").trim());
+  const status = t.status[p.status];
+  const facts = [];
+  for (const f of Array.isArray(p.facts) ? p.facts : []) {
+    const label = ((no ? f.label_no : f.label_en) || f.label_en || f.label_no || "").trim();
+    const value = ((no ? f.value_no : f.value_en) || f.value_en || f.value_no || "").trim();
+    if (label && value) facts.push([label, value]);
+  }
+  // Every card has a picture area: the product photo, or the blue MicroVant tile without one.
+  const img = PIMG[i];
+  const media = img
+    ? `<div class="pl-media"><img src="{{root}}${img.small}" srcset="{{root}}${img.small} ${img.sw}w, {{root}}${img.src} ${img.w}w" sizes="(min-width: 760px) 25vw, 100vw" width="${img.w}" height="${img.h}" alt="${name}" loading="lazy" draggable="false"></div>`
+    : `<div class="pl-media product-media--tile product-media--${cat} v${i % 3}" aria-hidden="true">${cat === "equipment" ? EQUIPMENT_ICON : `<img src="{{root}}assets/logo/microvant-symbol-white.svg" alt="" width="60" height="68" loading="lazy" draggable="false">`}</div>`;
+  return `<article class="pl-card" id="${productId(p, i)}" data-pl-cat="${cat}" data-cms="${esc(`Products › ${p.name.trim()}`)}">
+            ${media}
+            <span class="pl-tag${p.status === "planned" ? " is-next" : ""}">${esc(status || t.one[cat])}</span>
+            <h3>${name}</h3>
+            ${text ? `<p>${text}</p>` : ""}
+            <div class="pl-foot">
+              ${facts.length ? `<dl class="pl-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+              <a class="pl-link" href="${productKey(p, i)}.html">${esc(t.view)}</a>
+            </div>
+          </article>`;
+}
+// The Products page: category buttons on top (shown once two categories have products),
+// then one tall card per product. A card turns dark blue when pointed at.
+function productsHtml(lang) {
+  const t = L[lang].products;
+  if (!PRODUCTS.length) return `<p class="lead">${esc(t.empty)}</p>`;
+  const no = lang === "no";
+  const items = PRODUCTS.map((p, i) => ({ p, i, cat: productCat(lang, p) }));
+  const cats = Object.keys(t.cat).filter((c) => items.some((x) => x.cat === c));
+  const tabs = cats.length > 1
+    ? `<div class="pl-tabs" role="group" aria-label="${esc(t.choose)}">
+              <button class="pl-tab" type="button" data-pl-tab="" aria-pressed="true">${esc(t.allTab)}</button>
+              ${cats.map((c) => `<button class="pl-tab" type="button" data-pl-tab="${c}" aria-pressed="false">${esc(t.cat[c])}</button>`).join("\n              ")}
+            </div>`
+    : "";
+  const cards = items.map(({ p, i }) => plCard(lang, p, i)).join("\n            ");
+  return `<div class="pl" data-pl>
+            ${tabs}
+            <div class="pl-grid">
+            ${cards}
+            </div>
+          </div>`;
+}
+// A small product card: little picture, name and status. Used under "Other products".
+function miniCard(lang, p, i) {
+  const t = L[lang].products, cat = productCat(lang, p);
+  const name = esc(p.name.trim());
+  const status = t.status[p.status];
+  const img = PIMG[i];
+  const media = img
+    ? `<span class="pm-media"><img src="{{root}}${img.small}" width="${img.sw}" height="${Math.round(img.h * img.sw / img.w)}" alt="" loading="lazy" draggable="false"></span>`
+    : `<span class="pm-media product-media--tile product-media--${cat} v${i % 3}" aria-hidden="true">${cat === "equipment" ? EQUIPMENT_ICON : `<img src="{{root}}assets/logo/microvant-symbol-white.svg" alt="" width="60" height="68" loading="lazy" draggable="false">`}</span>`;
+  return `<a class="pm-card" href="${productKey(p, i)}.html">
+              ${media}
+              <span class="pm-text"><strong>${name}</strong><span>${esc(status || t.one[cat])}</span></span>
+            </a>`;
+}
+// A product's own page: picture and facts side by side, the longer text if there is one,
+// then the other products.
+function productPage(lang, p, i) {
+  const t = L[lang].products, no = lang === "no", cat = productCat(lang, p);
+  const name = esc(p.name.trim());
+  const text = ((no ? p.text_no : p.text_en) || p.text_en || p.text_no || "").trim();
+  const more = ((no ? p.more_no : p.more_en) || p.more_en || p.more_no || "").trim();
+  const status = t.status[p.status];
+  const facts = [[t.type, t.one[cat]]];
+  if (status) facts.push([t.statusLabel, status]);
+  for (const f of Array.isArray(p.facts) ? p.facts : []) {
+    const label = ((no ? f.label_no : f.label_en) || f.label_en || f.label_no || "").trim();
+    const value = ((no ? f.value_no : f.value_en) || f.value_en || f.value_no || "").trim();
+    if (label && value) facts.push([label, value]);
+  }
+  const img = PIMG[i];
+  const media = img
+    ? `<div class="pd-media"><img src="{{root}}${img.src}" srcset="{{root}}${img.small} ${img.sw}w, {{root}}${img.src} ${img.w}w" sizes="(min-width: 900px) 45vw, 100vw" width="${img.w}" height="${img.h}" alt="${name}" draggable="false"></div>`
+    : `<div class="pd-media product-media--tile product-media--${cat} v${i % 3}" aria-hidden="true">${cat === "equipment" ? EQUIPMENT_ICON : `<img src="{{root}}assets/logo/microvant-symbol-white.svg" alt="" width="60" height="68" draggable="false">`}</div>`;
+  const others = PRODUCTS.map((q, k) => [q, k]).filter(([, k]) => k !== i);
+  const cms = esc(`Products › ${p.name.trim()}`);
+  const body = `<section class="pd-top" aria-labelledby="page-title">
+      <div class="container pd-head">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">${esc(L[lang].home)}</a></li><li><a href="products.html">${esc(L[lang].nav.products)}</a></li><li aria-current="page">${name}</li></ol></nav>
+        <h1 id="page-title">${name}</h1>
+        ${text ? `<p class="lead">${esc(text)}</p>` : ""}
+      </div>
+    </section>
+
+    <div class="flow">
+      <section class="section" aria-labelledby="facts-title">
+        <div class="container pd" data-cms="${cms}">
+          ${media}
+          <div class="pd-info">
+            <span class="label">${esc(t.cat[cat])}</span>
+            <h2 id="facts-title">${esc(t.facts)}</h2>
+            <dl class="pd-facts">
+              ${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("\n              ")}
+            </dl>
+            ${more ? `<h3 class="pd-more-title">${esc(t.about)}</h3>
+            <div class="pd-more">${more.split(/\n\s*\n/).map((x) => `<p>${esc(x.trim())}</p>`).join("")}</div>` : ""}
+            <div class="btn-row">
+              <a class="btn btn--ocean" href="contact.html?product=${encodeURIComponent(p.name.trim())}">${esc(t.ask)}</a>
+              <a class="text-link" href="technology.html">{{how}}</a>
+            </div>
+          </div>
+        </div>
+      </section>
+${others.length ? `
+      <section class="section section--tight" aria-labelledby="others-title">
+        <div class="container">
+          <div class="section-head">
+            <div><h2 id="others-title">${esc(t.others)}</h2></div>
+            <a class="text-link" href="products.html">${esc(t.all)}</a>
+          </div>
+          <div class="pm-grid">
+            ${others.map(([q, k]) => miniCard(lang, q, k)).join("\n            ")}
+          </div>
+        </div>
+      </section>` : ""}
+    </div>`;
+  const meta = { nav: "products", title: `${p.name.trim()}: ${t.titleTail}`, description: text || `${p.name.trim()}. ${t.titleTail}` };
+  return { meta, body };
+}
+// The home page: every product in one row that scrolls sideways (swipe, drag or arrows).
+function productsRail(lang) {
+  const t = L[lang].products;
+  if (!PRODUCTS.length) return `<p class="lead">${esc(t.empty)}</p>`;
+  const arrow = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
+  return `<div class="rail-wrap" data-rail>
+          <div class="rail" tabindex="0" role="group" aria-label="${esc(L[lang].nav.products)}">
+${PRODUCTS.map((p, i) => productCard(lang, p, i, i, productCat(lang, p), "h3")).join("\n")}
+          </div>
+          <div class="rail-foot">
+            <div class="rail-btns">
+              <button class="rail-btn" type="button" data-rail-prev aria-label="${esc(t.prev)}">${arrow("M19 12H5m6-6-6 6 6 6")}</button>
+              <button class="rail-btn" type="button" data-rail-next aria-label="${esc(t.next)}">${arrow("M5 12h14m-6-6 6 6-6 6")}</button>
+            </div>
+            <a class="text-link" href="technology.html">{{t.mv.link1}}</a>
+          </div>
+        </div>`;
+}
+
 
 // {{img.slot.field}}: src, small, w, h, sw (width of the small copy) or alt.
 const imgValue = (lang, slot, field) => {
@@ -400,6 +607,8 @@ for (const lang of ["en", "no"]) {
     if (!meta.title || !meta.description) throw new Error(`content/${lang}/${key}.json needs a page title and description`);
     // {{t.section.field}} in the page template is filled with that text from the content file.
     const body = markEditable(template, lang, key)
+      .replace("{{products}}", () => productsHtml(lang))
+      .replace("{{products-rail}}", () => productsRail(lang))
       .replace(/\{\{img\.(\w+)\.(\w+)\}\}/g, (_, slot, field) => imgValue(lang, slot, field))
       .replace(/\{\{portrait\.(\w+)\.(\w+)\}\}/g, (_, slot, variant) => portrait(lang, slot, variant))
       .replace(/\{\{t\.([\w-]+)\.([\w-]+)\}\}/g, (_, s, k) => {
@@ -413,6 +622,18 @@ for (const lang of ["en", "no"]) {
     if (key !== "privacy" && key !== "404") sitemap.push({ lang, key });
     console.log(`built ${L[lang].dir}${pageFile(key)}`);
   }
+  // One page per product. Old ones are removed first, so a deleted product leaves no page behind.
+  const outDir = join(OUT, L[lang].dir);
+  for (const f of readdirSync(outDir)) if (/^product-.*\.html$/.test(f)) rmSync(join(outDir, f));
+  const how = readJson(`content/${lang}/index.json`).mv.link1;
+  for (const [i, p] of PRODUCTS.entries()) {
+    const key = productKey(p, i);
+    const { meta, body } = productPage(lang, p, i);
+    const html = body.replace("{{how}}", () => esc(how)).replace(/\{\{img\.(\w+)\.(\w+)\}\}/g, (_, slot, field) => imgValue(lang, slot, field));
+    writeFileSync(join(outDir, pageFile(key)), layout(lang, key, meta, html));
+    sitemap.push({ lang, key });
+  }
+  console.log(`built ${PRODUCTS.length} product pages in ${L[lang].dir || "/"}`);
 }
 
 const today = new Date().toISOString().slice(0, 10);

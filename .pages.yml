@@ -94,6 +94,39 @@ content:
         type: object
         fields:
           - { name: image, label: "Image", type: image, required: true, options: { path: public/assets/img/uploads } }
+  - name: products
+    label: "Products (the Products page)"
+    type: file
+    path: content/products.json
+    format: json
+    fields:
+      - name: products
+        label: "Products"
+        description: "Add, remove and drag to reorder. A photo shows at the top of the product card. Products without a photo get a blue tile instead. The page updates about a minute after you save."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{name}"
+        fields:
+          - { name: name, label: "Product name", type: string, required: true }
+          - { name: category, label: "Category (which heading it is listed under)", type: select, options: { values: [{ value: adjuvant, label: "MicroVant adjuvants" }, { value: equipment, label: "Vaccination equipment" }] } }
+          - { name: status, label: "Status tag", type: select, options: { values: [{ value: none, label: "No tag" }, { value: validation, label: "Final validation pending" }, { value: planned, label: "Planned" }, { value: available, label: "Available" }] } }
+          - { name: text_en, label: "Description (English)", type: text }
+          - { name: text_no, label: "Beskrivelse (norsk). Tom = den engelske vises.", type: text }
+          - { name: image, label: "Photo (optional)", type: image, options: { path: public/assets/img/uploads } }
+          - { name: more_en, label: "More about the product (English). Shown on the product's own page. Leave a blank line between paragraphs.", type: text }
+          - { name: more_no, label: "Mer om produktet (norsk). Tom = den engelske vises.", type: text }
+          - name: facts
+            label: "Facts shown on the card and on the product's own page (optional)"
+            description: "Short facts such as: Developed for = Tilapia. Keep them short."
+            type: object
+            list: true
+            fields:
+              - { name: label_en, label: "Label (English), e.g. Developed for", type: string }
+              - { name: value_en, label: "Value (English), e.g. Tilapia", type: string }
+              - { name: label_no, label: "Etikett (norsk). Tom = den engelske vises.", type: string }
+              - { name: value_no, label: "Verdi (norsk). Tom = den engelske vises.", type: string }
   - name: english
     label: "English pages"
     type: group
@@ -147,18 +180,7 @@ content:
               - { name: kicker1, label: "Small label above heading", type: string }
               - { name: heading1, label: "Heading", type: string }
               - { name: link1, label: "Link text", type: string }
-              - { name: subheading1, label: "Subheading 1", type: string }
-              - { name: text1, label: "Text 1", type: string }
-              - { name: status1, label: "Status tag 1", type: string }
-              - { name: subheading2, label: "Subheading 2", type: string }
-              - { name: text2, label: "Text 2", type: string }
-              - { name: status2, label: "Status tag 2", type: string }
-              - { name: subheading3, label: "Subheading 3", type: string }
-              - { name: text3, label: "Text 3", type: text }
-              - { name: status3, label: "Status tag 3", type: string }
-              - { name: subheading4, label: "Subheading 4", type: string }
-              - { name: text4, label: "Text 4", type: string }
-              - { name: status4, label: "Status tag 4", type: string }
+              - { name: button1, label: "Button text", type: string }
           - name: work
             label: "Section: We work through vaccine manufacturers."
             type: object
@@ -300,8 +322,35 @@ content:
               - { name: text1, label: "Text 1", type: text }
               - { name: subheading2, label: "Subheading 2", type: string }
               - { name: text2, label: "Text 2", type: text }
+      - name: en-products
+        label: "Products (page text)"
+        type: file
+        path: content/en/products.json
+        format: json
+        fields:
+          - name: seo
+            label: "Google: page title and description"
+            type: object
+            fields:
+              - { name: title, label: "Page title (shown in Google and the browser tab)", type: string, required: true }
+              - { name: description, label: "Description (shown under the title in Google)", type: text }
+          - name: page
+            label: "Section: Products for fish vaccine manufacturers."
+            type: object
+            fields:
+              - { name: link1, label: "Link text", type: string }
+              - { name: item1, label: "List item", type: string }
+              - { name: title1, label: "Main heading", type: string }
+              - { name: intro1, label: "Intro text", type: text }
+          - name: list
+            label: "Section: What we offer today."
+            type: object
+            fields:
+              - { name: kicker1, label: "Small heading above", type: string }
+              - { name: heading1, label: "Heading", type: string }
+              - { name: intro1, label: "Intro text", type: text }
           - name: cta
-            label: "Section: Evaluate MicroVant with us."
+            label: "Section: Not sure which product fits?"
             type: object
             fields:
               - { name: heading1, label: "Heading", type: string }
@@ -369,13 +418,6 @@ content:
               - { name: text2, label: "Text 2", type: string }
               - { name: highlight3, label: "Highlighted text 3", type: string }
               - { name: text3, label: "Text 3", type: string }
-          - name: cta
-            label: "Section: Tell us what you are working on."
-            type: object
-            fields:
-              - { name: heading1, label: "Heading", type: string }
-              - { name: text1, label: "Text", type: text }
-              - { name: button1, label: "Button text", type: string }
       - name: en-about
         label: "About"
         type: file
@@ -442,13 +484,6 @@ content:
               - { name: text2, label: "Text 2", type: string }
               - { name: subheading3, label: "Subheading 3", type: string }
               - { name: text3, label: "Text 3", type: string }
-          - name: cta
-            label: "Section: Work with us."
-            type: object
-            fields:
-              - { name: heading1, label: "Heading", type: string }
-              - { name: text1, label: "Text", type: string }
-              - { name: button1, label: "Button text", type: string }
       - name: en-contact
         label: "Contact"
         type: file
@@ -605,18 +640,7 @@ content:
               - { name: kicker1, label: "Small label above heading", type: string }
               - { name: heading1, label: "Heading", type: string }
               - { name: link1, label: "Link text", type: string }
-              - { name: subheading1, label: "Subheading 1", type: string }
-              - { name: text1, label: "Text 1", type: string }
-              - { name: status1, label: "Status tag 1", type: string }
-              - { name: subheading2, label: "Subheading 2", type: string }
-              - { name: text2, label: "Text 2", type: string }
-              - { name: status2, label: "Status tag 2", type: string }
-              - { name: subheading3, label: "Subheading 3", type: string }
-              - { name: text3, label: "Text 3", type: text }
-              - { name: status3, label: "Status tag 3", type: string }
-              - { name: subheading4, label: "Subheading 4", type: string }
-              - { name: text4, label: "Text 4", type: string }
-              - { name: status4, label: "Status tag 4", type: string }
+              - { name: button1, label: "Button text", type: string }
           - name: work
             label: "Seksjon: Vi jobber gjennom vaksineprodusentene."
             type: object
@@ -758,8 +782,35 @@ content:
               - { name: text1, label: "Text 1", type: text }
               - { name: subheading2, label: "Subheading 2", type: string }
               - { name: text2, label: "Text 2", type: text }
+      - name: no-products
+        label: "Produkter (sidetekst)"
+        type: file
+        path: content/no/products.json
+        format: json
+        fields:
+          - name: seo
+            label: "Google: page title and description"
+            type: object
+            fields:
+              - { name: title, label: "Page title (shown in Google and the browser tab)", type: string, required: true }
+              - { name: description, label: "Description (shown under the title in Google)", type: text }
+          - name: page
+            label: "Section: Produkter for produsenter av fiskevaksiner."
+            type: object
+            fields:
+              - { name: link1, label: "Link text", type: string }
+              - { name: item1, label: "List item", type: string }
+              - { name: title1, label: "Main heading", type: string }
+              - { name: intro1, label: "Intro text", type: text }
+          - name: list
+            label: "Section: Dette tilbyr vi i dag."
+            type: object
+            fields:
+              - { name: kicker1, label: "Small heading above", type: string }
+              - { name: heading1, label: "Heading", type: string }
+              - { name: intro1, label: "Intro text", type: text }
           - name: cta
-            label: "Seksjon: Test MicroVant sammen med oss."
+            label: "Section: Usikker på hvilket produkt som passer?"
             type: object
             fields:
               - { name: heading1, label: "Heading", type: string }
@@ -827,13 +878,6 @@ content:
               - { name: text2, label: "Text 2", type: string }
               - { name: highlight3, label: "Highlighted text 3", type: string }
               - { name: text3, label: "Text 3", type: string }
-          - name: cta
-            label: "Seksjon: Fortell oss hva dere jobber med."
-            type: object
-            fields:
-              - { name: heading1, label: "Heading", type: string }
-              - { name: text1, label: "Text", type: text }
-              - { name: button1, label: "Button text", type: string }
       - name: no-about
         label: "About"
         type: file
@@ -900,13 +944,6 @@ content:
               - { name: text2, label: "Text 2", type: string }
               - { name: subheading3, label: "Subheading 3", type: string }
               - { name: text3, label: "Text 3", type: string }
-          - name: cta
-            label: "Seksjon: Samarbeid med oss."
-            type: object
-            fields:
-              - { name: heading1, label: "Heading", type: string }
-              - { name: text1, label: "Text", type: string }
-              - { name: button1, label: "Button text", type: string }
       - name: no-contact
         label: "Contact"
         type: file

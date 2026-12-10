@@ -1,0 +1,79 @@
+{
+  "products": [
+    {
+      "name": "Micro-Gen",
+      "category": "adjuvant",
+      "status": "validation",
+      "text_en": "A general injectable adjuvant formulation for a broad range of fish vaccines.",
+      "text_no": "En generell injiserbar adjuvansformulering for et bredt utvalg fiskevaksiner.",
+      "image": "/assets/img/uploads/product-micro-gen.jpg",
+      "facts": [
+        {
+          "label_en": "Developed for",
+          "label_no": "Utviklet for",
+          "value_en": "A broad range of fish vaccines",
+          "value_no": "Et bredt utvalg fiskevaksiner"
+        },
+        {
+          "label_en": "Format",
+          "label_no": "Format",
+          "value_en": "Injectable",
+          "value_no": "Injiserbar"
+        }
+      ]
+    },
+    {
+      "name": "Micro-Sal",
+      "category": "adjuvant",
+      "status": "validation",
+      "text_en": "An injectable formulation developed for vaccines for salmon, trout and other salmonids.",
+      "text_no": "En injiserbar formulering utviklet for vaksiner til laks, ørret og annen laksefisk.",
+      "image": "/assets/img/uploads/product-micro-sal.jpg",
+      "facts": [
+        {
+          "label_en": "Developed for",
+          "label_no": "Utviklet for",
+          "value_en": "Salmon, trout and other salmonids",
+          "value_no": "Laks, ørret og annen laksefisk"
+        },
+        {
+          "label_en": "Format",
+          "label_no": "Format",
+          "value_en": "Injectable",
+          "value_no": "Injiserbar"
+        }
+      ]
+    },
+    {
+      "name": "Micro-Til",
+      "category": "adjuvant",
+      "status": "validation",
+      "text_en": "An injectable formulation developed for tilapia vaccines, one of the world’s most widely farmed fish.",
+      "text_no": "En injiserbar formulering utviklet for vaksiner til tilapia, en av de mest oppdrettede fiskene i verden.",
+      "image": "/assets/img/uploads/product-micro-til.jpg",
+      "facts": [
+        {
+          "label_en": "Developed for",
+          "label_no": "Utviklet for",
+          "value_en": "Tilapia",
+          "value_no": "Tilapia"
+        },
+        {
+          "label_en": "Format",
+          "label_no": "Format",
+          "value_en": "Injectable",
+          "value_no": "Injiserbar"
+        }
+      ]
+    },
+    {
+      "name": "Immunostimulants",
+      "category": "adjuvant",
+      "status": "planned",
+      "text_en": "The next layer: proprietary formulations intended to make vaccines more effective.",
+      "text_no": "Neste trinn: egenutviklede formuleringer som skal gjøre vaksinene mer effektive.",
+      "image": "/assets/img/uploads/product-immunostimulants.jpg",
+      "facts": []
+    }
+  ]
+}

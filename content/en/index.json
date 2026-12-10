@@ -31,18 +31,7 @@
     "kicker1": "Our product series",
     "heading1": "MicroVant adjuvants",
     "link1": "How MicroVant works",
-    "subheading1": "Micro-Gen",
-    "text1": "A general injectable adjuvant formulation for a broad range of fish vaccines.",
-    "status1": "Final validation pending",
-    "subheading2": "Micro-Sal",
-    "text2": "An injectable formulation developed for vaccines for salmon, trout and other salmonids.",
-    "status2": "Final validation pending",
-    "subheading3": "Micro-Til",
-    "text3": "An injectable formulation developed for tilapia vaccines, one of the world’s most widely farmed fish.",
-    "status3": "Final validation pending",
-    "subheading4": "Immunostimulants",
-    "text4": "The next layer: proprietary formulations intended to make vaccines more effective.",
-    "status4": "Planned"
+    "button1": "See all products"
   },
   "work": {
     "kicker1": "How we work",
