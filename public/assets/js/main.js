@@ -231,28 +231,38 @@
     // once: the first frame (open water, no whale), mirrored upward and downward. The moving
     // canvas fades into it at its top and bottom edge through a CSS mask, which the phone's
     // graphics chip handles, so nothing extra is drawn while scrolling.
-    var fw = 580, fh = 720, fit = false, sea = null, seaCtx = null, seaDone = false;
+    var fw = 580, fh = 720, fit = false, sea = null, seaCtx = null, seaKey = "";
+    var ZOOM = 1.03; // the band is a touch wider than the screen; the fluke still fits
+    var band = function () {
+      var W = pin.clientWidth, H = pin.clientHeight;
+      var w = Math.round(W * ZOOM), h = Math.round(w * fh / fw);
+      return { W: W, H: H, w: w, h: h, x: Math.round((W - w) / 2), y: Math.round((H - h) * 0.44) };
+    };
+    // The backdrop is the open sea of the first frame reduced to a soft wash of its colours
+    // (painted tiny and stretched by the browser), so it has the water's tones but no waves
+    // of its own. A sharp still picture there looked like a frozen photo next to moving water.
     var paintSea = function () {
       if (!fit || !sea || !frames[0]) return;
-      var W = pin.clientWidth, H = pin.clientHeight;
-      var sw = fw, sh = Math.round(fw * H / Math.max(W, 1));
-      if (seaDone && sea.width === sw && sea.height === sh) return;
+      var b = band(), sw = 24, sh = Math.max(8, Math.round(sw * b.H / Math.max(b.W, 1)));
+      var key = sw + "x" + sh + ":" + b.y;
+      if (seaKey === key) return;
       sea.width = sw; sea.height = sh;
-      var y = Math.round((sh - fh) * 0.44), img = frames[0];
-      seaCtx.drawImage(img, 0, y, fw, fh);
-      seaCtx.save(); seaCtx.translate(0, 2 * y + 1); seaCtx.scale(1, -1); seaCtx.drawImage(img, 0, y, fw, fh); seaCtx.restore();
-      seaCtx.save(); seaCtx.translate(0, 2 * (y + fh) - 1); seaCtx.scale(1, -1); seaCtx.drawImage(img, 0, y, fw, fh); seaCtx.restore();
-      seaDone = true;
+      var k = sw / b.W, x = b.x * k, y = b.y * k, w = b.w * k, h = b.h * k, img = frames[0];
+      seaCtx.imageSmoothingQuality = "high";
+      seaCtx.drawImage(img, x, y, w, h);
+      seaCtx.save(); seaCtx.translate(0, 2 * y + .5); seaCtx.scale(1, -1); seaCtx.drawImage(img, x, y, w, h); seaCtx.restore();
+      seaCtx.save(); seaCtx.translate(0, 2 * (y + h) - .5); seaCtx.scale(1, -1); seaCtx.drawImage(img, x, y, w, h); seaCtx.restore();
+      seaKey = key;
     };
     var sizeCanvas = function () {
       var W = pin.clientWidth, H = pin.clientHeight;
-      fit = phone && H / Math.max(W, 1) > fh / fw;
+      fit = phone && H / Math.max(W, 1) > fh / fw * ZOOM;
       canvas.classList.toggle("is-fit", fit);
       var cw, ch;
       if (fit) {
-        var h = Math.round(W * fh / fw);
-        canvas.style.height = h + "px";
-        canvas.style.top = Math.round((H - h) * 0.44) + "px";
+        var b = band();
+        canvas.style.width = b.w + "px"; canvas.style.left = b.x + "px";
+        canvas.style.height = b.h + "px"; canvas.style.top = b.y + "px";
         cw = fw; ch = fh;
         if (!sea) {
           sea = document.createElement("canvas");
@@ -263,7 +273,7 @@
         }
         paintSea();
       } else {
-        canvas.style.height = ""; canvas.style.top = "";
+        canvas.style.height = ""; canvas.style.top = ""; canvas.style.width = ""; canvas.style.left = "";
         var w = canvas.clientWidth, hh = canvas.clientHeight;
         var scale = Math.min(window.devicePixelRatio || 1, CAP / Math.max(w, 1), CAP / Math.max(hh, 1));
         cw = Math.round(w * scale); ch = Math.round(hh * scale);

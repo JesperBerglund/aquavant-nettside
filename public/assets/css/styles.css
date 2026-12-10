@@ -1570,9 +1570,9 @@ body:has(.pd-top) .site-header::before { opacity: 1; }
    top and bottom edge into a still picture of the same sea behind it. */
 .whale-sea { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .whale-canvas.is-fit {
-  inset: auto; left: 0; width: 100%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+  inset: auto; left: 0; width: 100%; max-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 100%);
 }
 
 /* Contact page on phones and tablets: the form comes first, straight under the page top.
@@ -1590,3 +1590,7 @@ body:has(.pd-top) .site-header::before { opacity: 1; }
 }
 /* Form on phones: the same gap between two stacked fields as between the other rows. */
 @media (max-width: 639px) { .form-row { display: grid; gap: 20px; } }
+
+/* The colour behind the whole page is the dark sea blue. On iPhones a strip of that colour
+   shows for a moment while the browser's bars slide away; it used to flash white. */
+html { background: var(--abyss); }
