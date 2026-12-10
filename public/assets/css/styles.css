@@ -1568,7 +1568,12 @@ body:has(.pd-top) .site-header::before { opacity: 1; }
 
 /* Whale on upright phones: the moving picture is a band as wide as the screen, faded at its
    top and bottom edge into a still picture of the same sea behind it. */
-.whale-sea { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.whale-sea { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.whale.is-fit .hero-media { background-image: none !important; overflow: hidden; }
+.whale.is-fit .hero-media video {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 100%);
+}
 .whale-canvas.is-fit {
   inset: auto; left: 0; width: 100%; max-width: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 100%);

@@ -232,6 +232,8 @@
     // canvas fades into it at its top and bottom edge through a CSS mask, which the phone's
     // graphics chip handles, so nothing extra is drawn while scrolling.
     var fw = 580, fh = 720, fit = false, sea = null, seaCtx = null, seaKey = "";
+    var SRC_W = 1280, SRC_X = 350; // the phone frames are a 580 px wide cut, 350 px in from the left of the 1280 px film
+    var heroMedia = whale.querySelector(".hero-media");
     var ZOOM = 1.03; // the band is a touch wider than the screen; the fluke still fits
     var band = function () {
       var W = pin.clientWidth, H = pin.clientHeight;
@@ -258,6 +260,7 @@
       var W = pin.clientWidth, H = pin.clientHeight;
       fit = phone && H / Math.max(W, 1) > fh / fw * ZOOM;
       canvas.classList.toggle("is-fit", fit);
+      whale.classList.toggle("is-fit", fit);
       var cw, ch;
       if (fit) {
         var b = band();
@@ -268,12 +271,21 @@
           sea = document.createElement("canvas");
           sea.className = "whale-sea";
           sea.setAttribute("aria-hidden", "true");
-          canvas.parentNode.insertBefore(sea, canvas);
+          // Behind the looping video, so the video sits in the same band as the whale frames.
+          if (heroMedia) heroMedia.insertBefore(sea, heroMedia.firstChild); else canvas.parentNode.insertBefore(sea, canvas);
           seaCtx = sea.getContext("2d");
+        }
+        // The looping video is placed exactly where the whale frames are drawn (the frames
+        // are an upright cut-out of the same film), so the sea does not jump in size when
+        // the whale sequence takes over from the video.
+        if (heroVideo) {
+          var vw = b.w * SRC_W / fw;
+          heroVideo.style.cssText = "position:absolute;max-width:none;object-fit:fill;width:" + vw.toFixed(1) + "px;height:" + b.h + "px;top:" + b.y + "px;left:" + (b.x - vw * SRC_X / SRC_W).toFixed(1) + "px";
         }
         paintSea();
       } else {
         canvas.style.height = ""; canvas.style.top = ""; canvas.style.width = ""; canvas.style.left = "";
+        if (heroVideo) heroVideo.style.cssText = "";
         var w = canvas.clientWidth, hh = canvas.clientHeight;
         var scale = Math.min(window.devicePixelRatio || 1, CAP / Math.max(w, 1), CAP / Math.max(hh, 1));
         cw = Math.round(w * scale); ch = Math.round(hh * scale);
@@ -312,8 +324,11 @@
 
     var render = function (p) {
       // Canvas takes over from the looping video during the first few percent of the scroll.
-      var op = clamp(p / 0.03).toFixed(3);
-      if (canvas.style.opacity !== op) { canvas.style.opacity = op; if (sea) sea.style.opacity = op; }
+      // On upright phones, if the video is not playing (iPhone Low Power Mode), the first
+      // whale frame stands in for it from the start.
+      var still = fit && !(heroVideo && heroVideo.classList.contains("is-playing"));
+      var op = still ? "1" : clamp(p / 0.03).toFixed(3);
+      if (canvas.style.opacity !== op) canvas.style.opacity = op;
       // Once the canvas covers it, the video is invisible: stop decoding it.
       if (heroVideo) {
         var userPaused = videoToggle && videoToggle.getAttribute("aria-pressed") === "true";
@@ -404,6 +419,7 @@
     if (phone) loadAll("webp", "m/"); else probe.src = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAAB0AAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQ0MAAAAABNjb2xybmNseAACAAIAAYAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAACVtZGF0EgAKCBgANogQEAwgMg8f8D///8WfhwB8+ErK42A=";
 
     sizeCanvas();
+    if (heroVideo) heroVideo.addEventListener("playing", function () { setTimeout(update, 650); });
     window.addEventListener("scroll", requestTick, { passive: true });
     window.addEventListener("resize", function () { sizeCanvas(); update(); });
     new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; update(); }).observe(whale);
