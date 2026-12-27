@@ -32,14 +32,14 @@
   "kjetil": {
     "image": "/assets/img/team/kjetil-fyrand.jpg",
     "initials": "KF",
-    "alt_en": "Portrait of Kjetil Fyrand",
-    "alt_no": "Portrett av Kjetil Fyrand"
+    "alt_en": "Portrait of Dr. Kjetil Fyrand",
+    "alt_no": "Portrett av Dr. Kjetil Fyrand"
   },
   "cheng": {
     "image": "/assets/img/uploads/cheng-xu-portrait.png",
     "initials": "CX",
     "alt_en": "Portrait of Dr. Cheng Xu",
-    "alt_no": "Portrett av dr. Cheng Xu"
+    "alt_no": "Portrett av Dr. Cheng Xu"
   },
   "share": {
     "image": "/assets/img/og-image.jpg"
