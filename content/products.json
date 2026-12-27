@@ -25,7 +25,7 @@
     {
       "name": "Micro-Sal",
       "category": "adjuvant",
-      "status": "validation",
+      "status": "none",
       "text_en": "An injectable formulation developed for vaccines for salmon, trout and other salmonids.",
       "text_no": "En injiserbar formulering utviklet for vaksiner til laks, ørret og annen laksefisk.",
       "image": "/assets/img/uploads/product-micro-sal.jpg",
@@ -69,7 +69,7 @@
     {
       "name": "Immunostimulants",
       "category": "adjuvant",
-      "status": "planned",
+      "status": "validation",
       "text_en": "The next layer: proprietary formulations intended to make vaccines more effective.",
       "text_no": "Neste trinn: egenutviklede formuleringer som skal gjøre vaksinene mer effektive.",
       "image": "/assets/img/uploads/product-immunostimulants.jpg"
