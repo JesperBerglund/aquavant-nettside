@@ -18,14 +18,14 @@
   },
   "need": {
     "kicker1": "Why it matters",
-    "heading1": "Healthy fish need vaccines that work.",
-    "intro1": "Disease is one of the biggest challenges in fish farming. Vaccines help prevent it, and the adjuvant is a critical part of injectable fish vaccines.",
+    "heading1": "Healthy fish need effective vaccines.",
+    "intro1": "Disease is one of the biggest challenges in fish farming. Vaccines play a vital role in disease prevention, and adjuvants are essential components of injectable fish vaccines.",
     "highlight1": "Disease pressure",
-    "text1": "Preventing disease remains a major challenge for aquaculture worldwide.",
+    "text1": "Disease prevention remains a major challenge for aquaculture worldwide.",
     "highlight2": "Antibiotic use",
-    "text2": "Where vaccines are hard to get, many markets still rely heavily on antibiotics.",
-    "highlight3": "Few specialists",
-    "text3": "Adjuvant supply for fish vaccines is fragmented, so manufacturers have few dedicated partners to turn to."
+    "text2": "In countries where vaccines are not readily available, antibiotic use remains widespread.",
+    "highlight3": "Limited specialization",
+    "text3": "Few adjuvant suppliers specialize in fish vaccines, leaving vaccine manufacturers with limited access to adjuvant products tailored to their needs."
   },
   "mv": {
     "kicker1": "Our product series",
@@ -57,7 +57,7 @@
     "heading1": "Built by fish-vaccine specialists.",
     "intro1": "Our founders have worked in fish health, immunology, R&D, regulatory affairs and commercialisation, at global animal-health companies and in aquaculture biotech.",
     "button1": "Meet the founders",
-    "name1": "Kjetil Fyrand",
+    "name1": "Dr. Kjetil Fyrand",
     "role1": "Co-founder",
     "focus1": "Fish health and vaccine R&D, 25+ years",
     "name2": "Dr. Cheng Xu",
