@@ -48,31 +48,31 @@
   },
   "services": {
     "kicker1": "Services",
-    "heading1": "Expertise around the whole vaccine.",
-    "intro1": "Beyond the adjuvant, we advise manufacturers on vaccine production, on equipment for manual and automatic vaccination, and on clinical trials in the lab and in the field.",
+    "heading1": "Expertise across the vaccine lifecycle",
+    "intro1": "Beyond adjuvants, we advise vaccine manufacturers on vaccine production and clinical trials. We also provide manual and automated vaccination equipment.",
     "button1": "See our services"
   },
   "team": {
     "kicker1": "The team",
-    "heading1": "Built by fish-vaccine specialists.",
-    "intro1": "Our founders have worked in fish health, immunology, R&D, regulatory affairs and commercialisation, at global animal-health companies and in aquaculture biotech.",
+    "heading1": "Founded by fish vaccine specialists",
+    "intro1": "Our founders combine expertise in fish health, immunology, R&D, regulatory affairs, and commercialisation, with experience across global animal health company and aquaculture biotechnology.",
     "button1": "Meet the founders",
     "name1": "Dr. Kjetil Fyrand",
     "role1": "Co-founder",
     "focus1": "Fish health and vaccine R&D, 25+ years",
     "name2": "Dr. Cheng Xu",
     "role2": "Co-founder",
-    "focus2": "Fish vaccines and immunology, 20+ years",
+    "focus2": "Fish immunology and vaccine R&D, 20+ years",
     "highlight1": "45+",
-    "text1": "years of combined fish-vaccine experience",
+    "text1": "years of combined fish vaccine experience",
     "highlight2": "3",
-    "text2": "MicroVant formulations, final validation pending",
+    "text2": "MicroVant formulations",
     "highlight3": "2",
-    "text3": "species groups in focus: salmonids and tilapia"
+    "text3": "fish species in focus: salmonids and tilapia"
   },
   "cta": {
-    "heading1": "Let’s talk partnership.",
-    "text1": "We would like to hear from vaccine manufacturers, aquaculture companies and investors.",
+    "heading1": "Let’s explore partnership",
+    "text1": "We welcome enquiries from vaccine manufacturers, aquaculture companies, and investors.",
     "button1": "Contact AquaVant"
   }
 }
