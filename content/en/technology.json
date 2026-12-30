@@ -6,8 +6,8 @@
   "page": {
     "link1": "Home",
     "item1": "Technology",
-    "title1": "Adjuvants built for fish vaccines.",
-    "intro1": "What adjuvants do, how fish vaccines are formulated with them, and how the MicroVant series is designed to meet the needs of vaccine manufacturers."
+    "title1": "Adjuvants developed for fish vaccines",
+    "intro1": "Discover the role of adjuvants in fish vaccine safety and efficacy, and how the MicroVant series is designed to meet the needs of fish vaccine manufacturers."
   },
   "s2": {
     "term1": "Focus",
@@ -15,14 +15,14 @@
     "term2": "Product series",
     "detail2": "MicroVant™",
     "term3": "Species",
-    "detail3": "Salmonids and tilapia",
-    "term4": "Customers",
-    "detail4": "Vaccine manufacturers"
+    "detail3": "Salmonids, tilapia, carp, catfish, and bass",
+    "term4": "Services",
+    "detail4": "Expert guidance on vaccine production, vaccination equipment, and clinical trials"
   },
   "what": {
-    "kicker1": "What an adjuvant does",
-    "heading1": "The antigen shows the target. The adjuvant helps the fish respond.",
-    "intro1": "A vaccine teaches the immune system to recognise a disease. The antigen is the part it learns to recognise. The adjuvant is added so the immune system responds more strongly. In injectable fish vaccines, the adjuvant is critical to how well the vaccine works.",
+    "kicker1": "Why adjuvants matter in fish vaccines",
+    "heading1": "Enhancing immune responses and supporting long-lasting protection",
+    "intro1": "Vaccines stimulate antigen-specific immune responses against pathogens. Adjuvants enhance these responses and, depending on their formulation, can create a depot effect that prolongs antigen availability and supports sustained immune stimulation. This is particularly important in fish, where the development and persistence of immunological memory can be limited. In injectable fish vaccines, adjuvants therefore play a critical role in achieving effective and long-lasting protection.",
     "subheading1": "Antigen",
     "text1": "From the vaccine manufacturer. The part of the pathogen the fish’s immune system learns to recognise.",
     "subheading2": "MicroVant adjuvant",
