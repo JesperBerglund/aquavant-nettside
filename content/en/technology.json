@@ -22,14 +22,13 @@
   "what": {
     "kicker1": "Why adjuvants matter in fish vaccines",
     "heading1": "Enhancing immune responses and supporting long-lasting protection",
-    "intro1": "Vaccines stimulate antigen-specific immune responses against pathogens. Adjuvants enhance these responses and, depending on their formulation, can create a depot effect that prolongs antigen availability and supports sustained immune stimulation. This is particularly important in fish, where the development and persistence of immunological memory can be limited. In injectable fish vaccines, adjuvants therefore play a critical role in achieving effective and long-lasting protection.",
+    "intro1": "Vaccines stimulate antigen-specific immune responses against pathogens. Adjuvants enhance these responses and, depending on their formulation, can create a depot effect that prolongs antigen availability and supports sustained immune stimulation. This is particularly important in fish, where the development and persistence of immunological memory can be limited. In injectable fish vaccines, selecting the right adjuvant is therefore essential to achieving strong, long-lasting protection while minimising side-effects and ensuring vaccine safety.",
     "subheading1": "Antigen",
-    "text1": "From the vaccine manufacturer. The part of the pathogen the fish’s immune system learns to recognise.",
+    "text1": "Supplied by the vaccine manufacturer. AquaVant provides guidance on antigen selection, formulation, and dosage to support vaccine development.",
     "subheading2": "MicroVant adjuvant",
-    "text2": "From AquaVant. Added to the vaccine to strengthen the immune response to the antigen.",
+    "text2": "Developed by AquaVant. We provide expert guidance on adjuvant selection and formulation to optimise immune responses while minimising side-effects.",
     "subheading3": "Immune response",
-    "text3": "In the fish. Antibodies and immune memory that help protect against disease.",
-    "text4": "Simplified illustration, not to scale."
+    "text3": "A strong, sustained immune response supported by the adjuvant’s depot effect, helping provide long-lasting protection against diseases in fish."
   },
   "made": {
     "kicker1": "How it fits in",
