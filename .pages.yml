@@ -292,22 +292,6 @@ content:
               - { name: subheading3, label: "Subheading 3", type: string }
               - { name: text3, label: "Text 3", type: string }
               - { name: text4, label: "Text 4", type: string }
-          - name: made
-            label: "Section: How a fish vaccine is made with MicroVant."
-            type: object
-            fields:
-              - { name: kicker1, label: "Small label above heading", type: string }
-              - { name: heading1, label: "Heading", type: string }
-              - { name: intro1, label: "Intro text", type: text }
-              - { name: caption1, label: "Caption", type: string }
-              - { name: highlight1, label: "Highlighted text 1", type: string }
-              - { name: text1, label: "Text 1", type: string }
-              - { name: highlight2, label: "Highlighted text 2", type: string }
-              - { name: text2, label: "Text 2", type: string }
-              - { name: highlight3, label: "Highlighted text 3", type: string }
-              - { name: text3, label: "Text 3", type: string }
-              - { name: highlight4, label: "Highlighted text 4", type: string }
-              - { name: text4, label: "Text 4", type: string }
           - name: series
             label: "Section: The MicroVant series"
             type: object
@@ -751,22 +735,6 @@ content:
               - { name: text2, label: "Text 2", type: string }
               - { name: subheading3, label: "Subheading 3", type: string }
               - { name: text3, label: "Text 3", type: string }
-              - { name: text4, label: "Text 4", type: string }
-          - name: made
-            label: "Seksjon: Slik lages en fiskevaksin med MicroVant."
-            type: object
-            fields:
-              - { name: kicker1, label: "Small label above heading", type: string }
-              - { name: heading1, label: "Heading", type: string }
-              - { name: intro1, label: "Intro text", type: text }
-              - { name: caption1, label: "Caption", type: string }
-              - { name: highlight1, label: "Highlighted text 1", type: string }
-              - { name: text1, label: "Text 1", type: string }
-              - { name: highlight2, label: "Highlighted text 2", type: string }
-              - { name: text2, label: "Text 2", type: string }
-              - { name: highlight3, label: "Highlighted text 3", type: string }
-              - { name: text3, label: "Text 3", type: string }
-              - { name: highlight4, label: "Highlighted text 4", type: string }
               - { name: text4, label: "Text 4", type: string }
           - name: series
             label: "Seksjon: MicroVant-serien"
