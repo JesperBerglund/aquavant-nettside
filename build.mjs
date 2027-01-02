@@ -71,6 +71,15 @@ const L = {
 
 const NAV_KEYS = ["technology", "products", "services", "about", "contact"];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+// Footer text is edited in Pages CMS ("Footer (all pages)"); an empty field keeps the default above.
+const FOOTER = existsSync(join(ROOT, "content/footer.json")) ? readJson("content/footer.json") : {};
+for (const lang of ["en", "no"]) {
+  const pick = (field) => String(FOOTER[`${field}_${lang}`] || "").trim();
+  for (const [field, key] of [["tagline", "footerLine"], ["city", "city"], ["microvant", "mvLine"], ["rights", "rights"]]) {
+    if (pick(field)) L[lang][key] = esc(pick(field));
+  }
+}
+
 const pageFile = (key) => (key === "index" ? "index.html" : `${key}.html`);
 const pageUrl = (lang, key) => `${SITE}/${L[lang].dir}${key === "index" ? "" : `${key}.html`}`;
 
@@ -613,9 +622,10 @@ for (const lang of ["en", "no"]) {
       .replace(/\{\{portrait\.(\w+)\.(\w+)\}\}/g, (_, slot, variant) => portrait(lang, slot, variant))
       .replace(/\{\{t\.([\w-]+)\.([\w-]+)\}\}/g, (_, s, k) => {
       const v = text[s]?.[k];
-      if (typeof v !== "string") throw new Error(`content/${lang}/${key}.json is missing ${s}.${k}`);
+      // A field emptied in Pages CMS is dropped from the file: show nothing there instead of failing the build.
+      if (typeof v !== "string") { console.warn(`note: content/${lang}/${key}.json has no ${s}.${k}; left empty`); return ""; }
       return v.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    });
+    }).replace(/\n?[ \t]*<p\b[^>]*>\s*<\/p>/g, ""); // drop paragraphs left empty
     const outDir = join(OUT, L[lang].dir);
     mkdirSync(outDir, { recursive: true });
     writeFileSync(join(outDir, pageFile(key)), layout(lang, key, meta, body));

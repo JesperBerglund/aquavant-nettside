@@ -16,6 +16,21 @@ content:
       - { name: email2, label: "Email, second contact (Cheng)", type: string, required: true }
       - { name: orgno, label: "Organisation number", type: string }
       - { name: linkedin, label: "LinkedIn page (full web address)", type: string }
+  - name: footer
+    label: "Footer (all pages)"
+    description: "The text at the bottom of every page. Emails, organisation number and LinkedIn are under Company details. The menu links follow the pages automatically."
+    type: file
+    path: content/footer.json
+    format: json
+    fields:
+      - { name: tagline_en, label: "Short description under the logo (English)", type: text }
+      - { name: tagline_no, label: "Kort beskrivelse under logoen (norsk)", type: text }
+      - { name: city_en, label: "Location (English)", type: string }
+      - { name: city_no, label: "Sted (norsk)", type: string }
+      - { name: microvant_en, label: "MicroVant line at the bottom (English)", type: string }
+      - { name: microvant_no, label: "MicroVant-linje nederst (norsk)", type: string }
+      - { name: rights_en, label: "Copyright line, after © and the year (English)", type: string }
+      - { name: rights_no, label: "Opphavsrettslinje, etter © og året (norsk)", type: string }
   - name: images
     label: "Images (all pages)"
     type: file
